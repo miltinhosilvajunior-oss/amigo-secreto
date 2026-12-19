@@ -137,11 +137,12 @@ const db = getFirestore(initializeApp(firebaseConfig));
 const PRAZO_PADRAO = new Date("2027-01-01T00:30:00-03:00").getTime();
 const CORES = ["#E8C15A","#5DCAA5","#ED93B1","#85B7EB","#F0997B","#AFA9EC","#97C459","#FAC775","#5DCAA5","#F4C0D1"];
 const PREMIOS = ["1ª linha 🍫","2ª linha 🍫","Cartela cheia 🏆"];
-const JANELA = 10000, FOLGA = 2500, CENTRO = 12;
+const REGRAS = ["Uma linha completa, deitada ou em pé (a ⭐ vale)","Duas linhas completas na mesma cartela (a linha do 1º prêmio conta)","Todos os números de uma cartela marcados"];
+const CENTRO = 12, MIN_MANUAL = 3000;
 const LINHAS = [];
 for(let r=0;r<5;r++) LINHAS.push({key:"H"+(r+1), idx:[0,1,2,3,4].map(c=>r*5+c)});
 for(let c=0;c<5;c++) LINHAS.push({key:"V"+(c+1), idx:[0,1,2,3,4].map(r=>r*5+c)});
-const BINGO_PADRAO = {rodada:0, fase:"parado", sorteados:[], ultimo:null, premio:0, vencedores:[], resolvido:-1, pendente:null, telao:"amigo"};
+const BINGO_PADRAO = {rodada:0, fase:"parado", sorteados:[], ultimo:null, premio:0, vencedores:[], resolvido:-1, pendente:null, telao:"amigo", modoSorteio:"manual", intervalo:7};
 
 const LS = {
   get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
@@ -156,7 +157,7 @@ const st = {
   fotoTmp:null, fotoVolta:"palpite", fotoModo:"eu", fotoAlvo:null,
   confirmRem:null, confirmZerar:false, confirmZerarBingo:false,
   shown:-1, fase:"mostrado", sus:null, verId:null, voltarVer:"podio",
-  edit:null, janelaAte:0, vistoSort:-1, vistoVenc:-1, vistasRoletas:null, resolvendo:false,
+  edit:null, marcoAuto:Date.now(), recebidoEm:0, avancando:false, vistoSort:-1, vistoVenc:-1, vistasRoletas:null, resolvendo:false,
   pendente:false, travAnt:null, salvando:false
 };
 const app = document.getElementById("app");
@@ -216,22 +217,22 @@ function cartasDe(uid,r){ return st.cartelas.filter(c=>c.uid===uid && c.rodada==
 function cartaId(uid,r,k){ return `${uid}_r${r}_${k}` }
 function numsDe(c){ const n=(c&&Array.isArray(c.nums))?[...c.nums]:[]; while(n.length<25) n.push(null); n[CENTRO]=null; return n }
 function prontas(uid,r){ const cs=cartasDe(uid,r); if(cs.length<nCartelas(r)) return false; return cs.every(c=>numsDe(c).filter(x=>x!=null).length===24) }
-function desclass(uid,r){ return st.pedidos.some(p=>p.uid===uid && p.rodada===r && p.valido===false) }
+function desclass(uid,r,premio){ return st.pedidos.some(p=>p.uid===uid && p.rodada===r && p.premio===premio && p.valido===false) }
 function linhasGanhas(uid,r,k){ return B().vencedores.filter(v=>v.uid===uid && v.rodada===r && v.k===k).map(v=>v.linha) }
 function validar(uid,r,premio){
   const sort=new Set(B().sorteados), cs=cartasDe(uid,r);
   if(premio<2){
-    let motivo="nenhuma linha completa marcada";
+    const precisa=premio===0?1:2;
+    let motivo=precisa===1?"nenhuma linha completa marcada":"a 2ª linha exige duas linhas completas na mesma cartela";
     for(const c of cs){
-      const n=numsDe(c), mk=new Set(c.marcados||[]), usadas=linhasGanhas(uid,r,c.k);
+      const n=numsDe(c), mk=new Set(c.marcados||[]), boas=[];
       for(const L of LINHAS){
-        if(usadas.includes(L.key)) continue;
         const cel=L.idx.filter(i=>i!==CENTRO).map(i=>n[i]);
         if(cel.some(x=>x==null) || !cel.every(x=>mk.has(x))) continue;
         const falta=cel.find(x=>!sort.has(x));
-        if(falta==null) return {valido:true,k:c.k,linha:L.key};
-        motivo=`o número ${falta} não saiu`;
+        if(falta==null) boas.push(L.key); else motivo=`o número ${falta} não saiu`;
       }
+      if(boas.length>=precisa) return {valido:true,k:c.k,linha:boas.slice(0,precisa).join("+")};
     }
     return {valido:false,motivo};
   }
@@ -245,8 +246,10 @@ function validar(uid,r,premio){
   }
   return {valido:false,motivo};
 }
-function janelaAberta(){ const b=B(); return b.fase==="jogo" && b.sorteados.length>0 && Date.now()<st.janelaAte && !b.pendente }
-function segJanela(){ return Math.max(0,Math.ceil((st.janelaAte-Date.now())/1000)) }
+function janelaAberta(){ const b=B(), cnt=b.sorteados.length; return b.fase==="jogo" && cnt>0 && !b.pendente && b.resolvido<cnt }
+function intervaloMs(){ return Math.max(3,Number(B().intervalo)||7)*1000 }
+function segJanela(){ if(filaAtiva) return Math.round(intervaloMs()/1000); return Math.max(0,Math.ceil((st.marcoAuto+intervaloMs()-Date.now())/1000)) }
+function textoJanela(big){ const b=B(); return b.modoSorteio==="auto"?`<div class="cd" style="${big?'font-size:40px':''}">⏱️ Próximo número em <span class="jan">${segJanela()}</span>s</div>`:`<div class="mt" style="margin:0;${big?'font-size:20px':''}">Marque e peça bingo antes do próximo número</div>` }
 
 /* ---------- SOM ---------- */
 let actx=null;
@@ -273,7 +276,7 @@ function alternarSom(){ st.som=!st.som; LS.set("as_som",st.som?"1":"0"); if(st.s
 /* ---------- TELAS SOBREPOSTAS (número, roleta, vencedor) ---------- */
 const ov=document.getElementById("ov"); const fila=[]; let filaAtiva=false;
 function enfileirar(it){ fila.push(it); if(!filaAtiva) proximo() }
-function proximo(){ const it=fila.shift(); if(!it){ filaAtiva=false; ov.style.display="none"; ov.innerHTML=""; return } filaAtiva=true; ov.style.display="flex"; ov.innerHTML=""; try{ it.show() }catch(e){ console.error(e) } setTimeout(proximo,it.dur) }
+function proximo(){ const it=fila.shift(); if(!it){ filaAtiva=false; ov.style.display="none"; ov.innerHTML=""; st.marcoAuto=Date.now(); render(false); return } filaAtiva=true; ov.style.display="flex"; ov.innerHTML=""; try{ it.show() }catch(e){ console.error(e) } setTimeout(proximo,it.dur) }
 function ovNumero(n){ enfileirar({dur:3000,show(){ ov.innerHTML=`<div class="ovtit">Número</div><div class="ovnum">${n}</div>`; corneta(); falar(`Número ${n}`,900) }}) }
 function ovVencedor(v){ enfileirar({dur:4200,show(){ const p=P(v.uid); ov.innerHTML=`<div class="ovtit">Rodada ${v.rodada} · ${esc(PREMIOS[v.premio])}</div><div class="pop" style="margin:18px 0">${av(p,140)}</div><div class="pop" style="font-size:40px;font-weight:800;color:var(--ouro)">${esc(nomeDe(v.uid))} ganhou!</div>`; corneta(); boom(6); falar(`${nomeDe(v.uid)} ganhou!`,800) }}) }
 function ovAviso(html,dur){ enfileirar({dur:dur||3500,show(){ ov.innerHTML=html }}) }
@@ -414,18 +417,17 @@ function bingoHTML(){
     return h+somBtn+vencedoresHTML();
   }
   if(b.fase==="jogo"){
-    const ult=b.sorteados[b.sorteados.length-1], dq=desclass(m.id,b.rodada), aberta=janelaAberta();
-    h+=`<div class="box"><div class="mt" style="margin:0">Valendo: <b style="color:var(--ouro)">${esc(PREMIOS[b.premio])}</b></div>`;
+    const ult=b.sorteados[b.sorteados.length-1], dq=desclass(m.id,b.rodada,b.premio), aberta=janelaAberta();
+    h+=`<div class="box"><div class="mt" style="margin:0">Valendo: <b style="color:var(--ouro)">${esc(PREMIOS[b.premio])}</b></div><div class="mt" style="margin:4px 0 0;font-size:13px">${esc(REGRAS[b.premio])}</div>`;
     h+=ult?`<div style="margin:10px 0"><div class="bola">${ult}</div></div>`:`<p class="mt" style="margin:10px 0">Aguardando o primeiro número…</p>`;
-    h+=b.pendente?`<div style="font-weight:700">🎡 Empate! Aguardando a roleta</div>`:aberta?`<div class="cd">⏱️ <span class="jan">${segJanela()}</span>s</div>`:`<div class="mt" style="margin:0">Aguardando o próximo número</div>`;
+    h+=b.pendente?`<div style="font-weight:700">🎡 Empate! Aguardando a roleta</div>`:aberta?textoJanela(false):`<div class="mt" style="margin:0">Aguardando o próximo número</div>`;
     h+=`</div>`;
-    if(dq) h+=`<div class="box" style="border-color:#F09595;background:rgba(226,75,74,0.12)">❌ Você foi desclassificado(a) nesta rodada por bingo inválido.</div>`;
+    if(dq) h+=`<div class="box" style="border-color:#F09595;background:rgba(226,75,74,0.12)">❌ Bingo inválido: você está fora até alguém ganhar a ${esc(PREMIOS[b.premio])}. Continue marcando sua cartela, você volta no próximo prêmio!</div>`;
     else if(aberta){
       const ja=st.pedidos.some(p=>p.uid===m.id&&p.rodada===b.rodada&&p.premio===b.premio&&p.janela===b.sorteados.length);
       h+=ja?`<div class="box">🙋 Seu bingo foi registrado. Aguarde o fim da janela!</div>`:`<button class="bingo-btn" onclick="pedirBingo()">🙋 BINGO! (${esc(PREMIOS[b.premio])})</button>`;
     }
     cartasDe(m.id,b.rodada).forEach(c=>{ h+=`<h3>Cartela ${c.k+1}</h3>`+cartelaHTML(c,"jogo") });
-    if(b.sorteados.length) h+=`<h3>Números que já saíram (${b.sorteados.length})</h3><div class="chips">${[...b.sorteados].reverse().map(n=>`<span class="chip">${n}</span>`).join("")}</div>`;
     return h+somBtn+feedHTML(6)+vencedoresHTML();
   }
   if(b.fase==="fim") return h+`<div class="box"><div style="font-size:48px">🏁</div><b>Rodada ${b.rodada} encerrada!</b><p class="mt" style="margin:6px 0 0">${b.rodada===1?"Aguarde o organizador abrir a próxima rodada.":"Obrigado por jogar!"}</p></div>`+vencedoresHTML();
@@ -454,7 +456,7 @@ function editorHTML(k){
 function feedHTML(lim,big){
   const b=B(), ps=st.pedidos.filter(p=>p.rodada===b.rodada).sort((a,c)=>(c.em||0)-(a.em||0)).slice(0,lim);
   if(!ps.length) return "";
-  return `<h3 style="${big?'font-size:24px':''}">Pedidos de bingo</h3>`+ps.map(p=>`<div class="feed">${p.valido?`✅ <b>${esc(nomeDe(p.uid))}</b> pediu bingo (${esc(PREMIOS[p.premio])}) — válido!`:`❌ <b>${esc(nomeDe(p.uid))}</b> pediu bingo — inválido: ${esc(p.motivo||"")}. Desclassificado(a) nesta rodada.`}</div>`).join("");
+  return `<h3 style="${big?'font-size:24px':''}">Pedidos de bingo</h3>`+ps.map(p=>`<div class="feed">${p.valido?`✅ <b>${esc(nomeDe(p.uid))}</b> pediu bingo (${esc(PREMIOS[p.premio])}) — válido!`:`❌ <b>${esc(nomeDe(p.uid))}</b> pediu bingo — inválido: ${esc(p.motivo||"")}. Fora até o próximo prêmio.`}</div>`).join("");
 }
 function vencedoresHTML(big){
   const v=B().vencedores; if(!v.length) return "";
@@ -475,19 +477,18 @@ function telaoHTML(){
   return h+`</div></div>`;
 }
 function telaoBingoHTML(somBtn){
-  const b=B(), ult=b.sorteados[b.sorteados.length-1], set=new Set(b.sorteados);
-  let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><span class="tag">Bingo da virada</span><h1 style="font-size:32px">🎱 Rodada ${b.rodada} ${b.fase==="jogo"?`· ${esc(PREMIOS[b.premio])}`:""}</h1></div>${somBtn}</div>`;
+  const b=B(), ult=b.sorteados[b.sorteados.length-1];
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><span class="tag">Bingo da virada</span><h1 style="font-size:32px">🎱 Rodada ${b.rodada} ${b.fase==="jogo"?`· ${esc(PREMIOS[b.premio])}`:""}</h1>${b.fase==="jogo"?`<p class="mt" style="font-size:18px;margin:4px 0 0">${esc(REGRAS[b.premio])}</p>`:""}</div>${somBtn}</div>`;
   if(b.fase==="montagem"){
     const ok=st.parts.filter(p=>prontas(p.id,b.rodada)).length;
     return h+`<div class="tel"><div class="palco"><div style="font-size:80px">🃏</div><h2 style="font-size:34px;margin:0">Montem suas cartelas!</h2><p class="mt" style="font-size:20px">${nCartelas(b.rodada)} cartela${nCartelas(b.rodada)>1?"s":""} por pessoa · ${ok} de ${st.parts.length} prontos</p></div><div>`+st.parts.map(p=>`<div class="row" style="font-size:19px"><span class="nm">${av(p,40)}${esc(p.nome)}</span>${prontas(p.id,b.rodada)?'<span class="pill pok">✓ pronta</span>':'<span class="pill ppen">⏳</span>'}</div>`).join("")+vencedoresHTML(true)+`</div></div>`;
   }
   h+=`<div class="tel"><div><div class="palco" style="min-height:360px">`;
   if(b.fase==="fim") h+=`<div style="font-size:80px">🏁</div><h2 style="font-size:34px;margin:0">Rodada ${b.rodada} encerrada!</h2>`;
-  else if(ult){ h+=`<div class="ovtit">Último número</div><div class="bola">${ult}</div>`; h+=b.pendente?`<div style="font-size:26px;font-weight:700">🎡 Empate! Roleta já já…</div>`:janelaAberta()?`<div class="cd" style="font-size:40px">⏱️ <span class="jan">${segJanela()}</span>s</div>`:`<div class="mt" style="font-size:20px">Aguardando o próximo número</div>`; }
+  else if(ult){ h+=`<div class="ovtit">Último número</div><div class="bola">${ult}</div>`; h+=b.pendente?`<div style="font-size:26px;font-weight:700">🎡 Empate! Roleta já já…</div>`:janelaAberta()?textoJanela(true):`<div class="mt" style="font-size:20px">Aguardando o próximo número</div>`; }
   else h+=`<div style="font-size:80px">🎱</div><h2 style="font-size:34px;margin:0">Vai começar!</h2>`;
-  h+=`</div>`+feedHTML(5,true)+`</div><div><h3 style="font-size:24px">Números sorteados (${b.sorteados.length})</h3><div class="board">`;
-  for(let x=1;x<=90;x++) h+=`<div class="bn ${set.has(x)?(x===ult?'on ult':'on'):''}">${x}</div>`;
-  return h+`</div>`+vencedoresHTML(true)+`</div></div>`;
+  h+=`</div></div><div>`+feedHTML(6,true)+vencedoresHTML(true);
+  return h+`</div></div>`;
 }
 
 /* ---------- ADMIN ---------- */
@@ -548,11 +549,19 @@ function adminBingoHTML(){
     const ok=st.parts.filter(p=>prontas(p.id,b.rodada)).length;
     h+=`<p class="mt">${ok} de ${N} com cartela pronta. Quem não terminar ganha números aleatórios ao começar.</p><button class="vivo w100" onclick="comecarRodada()">▶️ Começar a rodada ${b.rodada}</button>`;
   }
+  if(b.fase==="parado"||b.fase==="montagem"||b.fase==="jogo"){
+    const auto=b.modoSorteio==="auto";
+    h+=`<label class="lb">Sorteio dos números</label><div class="lado" style="margin-top:0"><button class="${!auto?'sel':''}" onclick="setModoSorteio('manual')">✋ Manual</button><button class="${auto?'sel':''}" onclick="setModoSorteio('auto')">🔁 Automático</button></div>`;
+    if(auto) h+=`<label class="lb">Segundos entre um número e outro (mínimo 3)</label><div class="lado" style="margin-top:0"><input class="ed" id="intv" type="number" inputmode="numeric" min="3" max="60" value="${Math.round(intervaloMs()/1000)}" style="flex:2"><button class="prim" onclick="setIntervalo()">Aplicar</button></div><p class="mt" style="margin-top:6px">No automático, deixe esta tela aberta: é ela que sorteia.</p>`;
+  }
   if(b.fase==="jogo"){
-    const ult=b.sorteados[b.sorteados.length-1];
-    if(ult) h+=`<p class="mt">Último número: <b style="color:var(--ouro);font-size:22px">${ult}</b> ${janelaAberta()?`· janela aberta: <span class="jan">${segJanela()}</span>s`:""}</p>`;
+    const ult=b.sorteados[b.sorteados.length-1], cnt=b.sorteados.length;
+    const pend=st.pedidos.filter(p=>p.rodada===b.rodada&&p.premio===b.premio&&p.janela===cnt&&b.resolvido<cnt);
+    if(ult) h+=`<p class="mt" style="margin-top:12px">Último número: <b style="color:var(--ouro);font-size:22px">${ult}</b></p>`;
+    if(pend.length) h+=`<p class="mt">🙋 ${pend.length} pedido(s) de bingo neste número. ${b.modoSorteio==="auto"?"Serão conferidos no próximo ciclo.":'Toque em "Próximo" para conferir.'}</p>`;
     if(b.pendente) h+=`<p class="mt">Empate entre ${(b.pendente.candidatos||[]).map(id=>esc(nomeDe(id))).join(", ")}.</p><button class="prim w100" onclick="girarBingo()">🎡 Girar roleta (${esc(PREMIOS[b.premio])})</button>`;
-    else h+=`<button class="vivo w100" style="min-height:70px;font-size:22px" onclick="sortearNum()">🎱 Sortear número</button>`;
+    else if(b.modoSorteio==="auto") h+=`<div class="box">${cnt?`⏱️ Próximo número em <span class="jan">${segJanela()}</span>s`:`⏱️ O primeiro número sai em <span class="jan">${segJanela()}</span>s`}</div>`;
+    else h+=`<button class="vivo w100" style="min-height:70px;font-size:22px;margin-top:10px" onclick="avancar('manual')">🎱 ${pend.length?"Conferir bingo":"Próximo número"}</button>`;
   }
   if(b.fase==="fim") h+=b.rodada===1?`<button class="prim w100" onclick="abrirMontagem(2)">🃏 Abrir montagem — Rodada 2 (2 cartelas)</button>`:`<p class="mt">✅ Bingo encerrado.</p>`;
   return h+feedHTML(5)+vencedoresHTML();
@@ -726,14 +735,14 @@ async function marcarNum(k,x){
 }
 async function pedirBingo(){
   const m=me(), b=B(); if(!m) return;
-  if(!janelaAberta()){ toast("A janela de 10 segundos já fechou"); return }
-  if(desclass(m.id,b.rodada)){ toast("Você está desclassificado(a) nesta rodada"); return }
+  if(!janelaAberta()){ toast("Aguarde o próximo número"); return }
+  if(desclass(m.id,b.rodada,b.premio)){ toast("Você está fora até alguém ganhar este prêmio"); return }
   const janela=b.sorteados.length;
   if(st.pedidos.some(p=>p.uid===m.id&&p.rodada===b.rodada&&p.premio===b.premio&&p.janela===janela)) return;
   const r=validar(m.id,b.rodada,b.premio);
   const ped={uid:m.id,rodada:b.rodada,premio:b.premio,janela,valido:r.valido,motivo:r.motivo||null,k:r.k??null,linha:r.linha||null,em:Date.now()};
   st.pedidos.push({...ped,id:"tmp"+Date.now()}); render(true);
-  await tenta(()=>addDoc(collection(db,"pedidos"),ped), r.valido?"✅ Bingo válido! Aguarde o fim da janela.":`❌ Bingo inválido: ${r.motivo}`);
+  await tenta(()=>addDoc(collection(db,"pedidos"),ped), r.valido?"✅ Bingo válido! Aguarde a conferência.":`❌ Bingo inválido: ${r.motivo}`);
 }
 async function abrirMontagem(r){
   await tenta(()=>setDoc(doc(db,"config","bingo"),{rodada:r,fase:"montagem",sorteados:[],ultimo:null,premio:0,resolvido:-1,pendente:null,telao:"bingo",vencedores:B().vencedores},{merge:true}),`Montagem da rodada ${r} aberta`);
@@ -753,38 +762,49 @@ async function comecarRodada(){
     });
     bt.set(doc(db,"config","bingo"),{fase:"jogo",sorteados:[],ultimo:null,premio:0,resolvido:-1,pendente:null},{merge:true});
     await bt.commit();
+    st.marcoAuto=Date.now();
   },`Rodada ${b.rodada} começou!`);
 }
-async function sortearNum(){
+async function setModoSorteio(m){ st.marcoAuto=Date.now(); await tenta(()=>setDoc(doc(db,"config","bingo"),{modoSorteio:m},{merge:true}),m==="auto"?"Sorteio automático ligado":"Sorteio manual") }
+async function setIntervalo(){
+  const v=Math.round(Number(document.getElementById("intv").value));
+  if(!v||v<3||v>60){ toast("Escolha entre 3 e 60 segundos"); return }
+  await tenta(()=>setDoc(doc(db,"config","bingo"),{intervalo:v},{merge:true}),`Intervalo: ${v} segundos`);
+}
+/* confere os pedidos do número atual; se ninguém bateu, sorteia o próximo */
+async function avancar(origem){
   const b=B();
-  if(b.fase!=="jogo"||b.pendente) return;
-  if(filaAtiva){ toast("Aguarde a animação terminar"); return }
-  if(b.sorteados.length && (Date.now()<st.janelaAte+FOLGA || b.resolvido<b.sorteados.length)){ toast("Aguarde a janela de 10 segundos fechar"); return }
-  const pool=[]; for(let x=1;x<=90;x++) if(!b.sorteados.includes(x)) pool.push(x);
-  if(!pool.length){ toast("Todos os números já saíram"); return }
-  const n=sorteia(pool);
-  await tenta(()=>updateDoc(doc(db,"config","bingo"),{sorteados:[...b.sorteados,n],ultimo:{n,em:Date.now()}}));
+  if(b.fase!=="jogo"||b.pendente||st.avancando) return;
+  if(filaAtiva){ if(origem==="manual") toast("Aguarde a animação terminar"); return }
+  const cnt=b.sorteados.length;
+  if(origem==="manual" && cnt && Date.now()-st.recebidoEm<MIN_MANUAL){ toast("Espere pelo menos 3 segundos entre os números"); return }
+  st.avancando=true;
+  try{
+    if(cnt && b.resolvido<cnt){
+      const vistos=new Set(), val=[];
+      st.pedidos.filter(p=>p.rodada===b.rodada&&p.premio===b.premio&&p.janela===cnt&&p.valido&&!String(p.id).startsWith("tmp")).sort((a,c)=>(a.em||0)-(c.em||0)).forEach(p=>{ if(!vistos.has(p.uid)){ vistos.add(p.uid); val.push(p) } });
+      if(val.length===1){ await registrarVencedor(val[0],false,cnt); st.marcoAuto=Date.now(); return }
+      if(val.length>1){ await updateDoc(doc(db,"config","bingo"),{resolvido:cnt,pendente:{candidatos:val.map(p=>p.uid),pedidos:val.map(p=>({uid:p.uid,k:p.k,linha:p.linha}))}}); return }
+    }
+    const pool=[]; for(let x=1;x<=90;x++) if(!b.sorteados.includes(x)) pool.push(x);
+    if(!pool.length){ toast("Todos os números já saíram"); return }
+    const n=sorteia(pool);
+    await updateDoc(doc(db,"config","bingo"),{sorteados:[...b.sorteados,n],ultimo:{n,em:Date.now()},resolvido:cnt});
+    st.marcoAuto=Date.now();
+  }catch(e){ console.error(e); toast("Não deu certo. Confira a internet e tente de novo.") }
+  finally{ st.avancando=false }
+}
+function autoTick(){
+  if(rota()!=="admin"||!st.admin) return;
+  const b=B();
+  if(b.modoSorteio!=="auto"||b.fase!=="jogo"||b.pendente||filaAtiva||st.avancando) return;
+  if(Date.now()-st.marcoAuto>=intervaloMs()) avancar("auto");
 }
 function registrarVencedor(p,viaRoleta,cnt){
   const b=B();
   const v={rodada:b.rodada,premio:b.premio,uid:p.uid,k:p.k,linha:p.linha,em:Date.now(),viaRoleta:!!viaRoleta};
   const novoPremio=b.premio+1;
   return updateDoc(doc(db,"config","bingo"),{vencedores:[...b.vencedores,v],premio:Math.min(novoPremio,2),fase:novoPremio>2?"fim":"jogo",pendente:null,resolvido:cnt});
-}
-async function resolverJanela(){
-  if(rota()!=="admin"||!st.admin||st.resolvendo) return;
-  const b=B(), cnt=b.sorteados.length;
-  if(b.fase!=="jogo"||!cnt||b.pendente||b.resolvido>=cnt) return;
-  if(Date.now()<st.janelaAte+FOLGA) return;
-  st.resolvendo=true;
-  try{
-    const vistos=new Set(), val=[];
-    st.pedidos.filter(p=>p.rodada===b.rodada&&p.premio===b.premio&&p.janela===cnt&&p.valido&&!String(p.id).startsWith("tmp")).sort((a,c)=>(a.em||0)-(c.em||0)).forEach(p=>{ if(!vistos.has(p.uid)&&!desclass(p.uid,b.rodada)){ vistos.add(p.uid); val.push(p) } });
-    if(!val.length) await updateDoc(doc(db,"config","bingo"),{resolvido:cnt});
-    else if(val.length===1) await registrarVencedor(val[0],false,cnt);
-    else await updateDoc(doc(db,"config","bingo"),{resolvido:cnt,pendente:{candidatos:val.map(p=>p.uid),pedidos:val.map(p=>({uid:p.uid,k:p.k,linha:p.linha}))}});
-  }catch(e){ console.error(e) }
-  st.resolvendo=false;
 }
 async function girarBingo(){
   const b=B(); if(!b.pendente) return;
@@ -808,7 +828,7 @@ async function zerarBingo(){
   },"Bingo zerado");
 }
 
-Object.assign(window,{st,go,render,entrar,tecla,sair,trocarFoto,abrirFoto,salvarFoto,marca,ant,prox,abrirPodio,verPalpites,criarAdmin,entrarAdmin,sairAdmin,salvarCfg,setModo,setTelao,renomear,adicionar,regPin,tirarFoto,copiar,remover,lancar,desfazer,girarPodio,preencher,zerar,trocaAba,alternarSom,editarCel,definirNum,aleatoria,limparCartela,marcarNum,pedirBingo,abrirMontagem,comecarRodada,sortearNum,girarBingo,zerarBingo});
+Object.assign(window,{st,go,render,entrar,tecla,sair,trocarFoto,abrirFoto,salvarFoto,marca,ant,prox,abrirPodio,verPalpites,criarAdmin,entrarAdmin,sairAdmin,salvarCfg,setModo,setTelao,renomear,adicionar,regPin,tirarFoto,copiar,remover,lancar,desfazer,girarPodio,preencher,zerar,trocaAba,alternarSom,editarCel,definirNum,aleatoria,limparCartela,marcarNum,pedirBingo,abrirMontagem,comecarRodada,avancar,setModoSorteio,setIntervalo,girarBingo,zerarBingo});
 
 /* ---------- TEMPO REAL ---------- */
 function falha(e){ console.error(e); st.erro=(e&&e.code==="permission-denied")?"O banco recusou o acesso. Confira as regras do Firestore.":"Confira sua internet e tente de novo."; render(true) }
@@ -833,10 +853,9 @@ onSnapshot(doc(db,"config","bingo"),s=>{
   st.bingo=s.exists()?s.data():null; const b=B(), cnt=b.sorteados.length, nv=b.vencedores.length;
   if(!st.ok.bingo){
     st.ok.bingo=true; st.vistoSort=cnt; st.vistoVenc=nv;
-    if(b.ultimo&&b.ultimo.em) st.janelaAte=b.ultimo.em+JANELA;
+    st.recebidoEm=Date.now(); st.marcoAuto=Date.now();
   } else {
-    if(cnt>st.vistoSort && b.fase==="jogo"){ const n=b.sorteados[cnt-1]; st.janelaAte=Date.now()+JANELA; ovNumero(n) }
-    if(cnt<st.vistoSort) st.janelaAte=0;
+    if(cnt>st.vistoSort && b.fase==="jogo"){ const n=b.sorteados[cnt-1]; st.recebidoEm=Date.now(); st.marcoAuto=Date.now(); ovNumero(n) }
     st.vistoSort=cnt;
     if(nv>st.vistoVenc){ b.vencedores.slice(st.vistoVenc).forEach(v=>{ if(!v.viaRoleta) ovVencedor(v) }) }
     st.vistoVenc=nv;
@@ -860,7 +879,7 @@ setInterval(()=>{
   document.querySelectorAll(".jan").forEach(e=>e.textContent=segJanela());
   const t=trav(); if(st.travAnt!==null && t!==st.travAnt) render(false); st.travAnt=t;
   const ab=janelaAberta(); if(ab!==janelaEstava){ janelaEstava=ab; if(!st.edit) render(false) }
-  resolverJanela();
+  autoTick();
 },500);
 
 /* ---------- FOGOS ---------- */
