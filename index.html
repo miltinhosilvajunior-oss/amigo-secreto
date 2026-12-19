@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0b1026">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Amigo Secreto">
+<title>Amigo Secreto da Virada</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%86%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b1026;--card:rgba(18,24,58,0.85);--txt:#f5f1e6;--sub:#b9b6c9;--borda:rgba(232,193,90,0.28);--ouro:#E8C15A;--ouro-bg:rgba(232,193,90,0.14);--vermelho:#E24B4A;--ok:#97C459;--campo:#141a40}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#1b2457 0%,var(--bg) 60%) fixed;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;min-height:100vh}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:16px}
+body.modo-telao .wrap{max-width:1280px}
+.ph{background:var(--card);border:1px solid var(--borda);border-radius:20px;padding:20px;min-height:calc(100vh - 32px);backdrop-filter:blur(4px)}
+h1{font-size:26px;font-weight:700;margin:6px 0 0;color:var(--ouro)}
+h2{font-size:22px;font-weight:600;margin:14px 0 6px}
+h3{font-size:18px;font-weight:600;margin:22px 0 8px;color:var(--ouro)}
+.mt{font-size:15px;color:var(--sub);margin:0 0 12px}
+.tag{display:inline-block;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--ouro);border:1px solid var(--borda);border-radius:20px;padding:4px 12px}
+button,.btn{font:inherit;color:var(--txt);background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:14px;padding:10px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:active,.btn:active{transform:scale(0.98)}
+.big{display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;min-height:62px;font-size:19px;margin:0 0 10px;text-align:left;padding:8px 14px}
+.sel{background:var(--ouro-bg);border-color:var(--ouro);color:var(--ouro);font-weight:600}
+.prim{background:var(--ouro);color:#1a1405;border-color:var(--ouro);font-weight:700}
+.vivo{background:var(--vermelho);border-color:var(--vermelho);color:#fff;font-weight:700}
+.perigo{border-color:#F09595;color:#F09595}
+.link{background:none;border:none;color:var(--ouro);padding:4px 0;font-size:15px;text-decoration:underline}
+.w100{width:100%;min-height:54px;font-size:17px}
+.av{border-radius:50%;object-fit:cover;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:#1a1405;border:2px solid rgba(255,255,255,0.6)}
+.box{background:var(--ouro-bg);border:1px solid var(--borda);border-radius:16px;padding:14px;text-align:center;margin:16px 0}
+.cd{font-size:28px;font-weight:700;color:var(--ouro);font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--borda);font-size:17px}
+.nm{display:flex;align-items:center;gap:10px;min-width:0}
+input.ed,select{font:inherit;font-size:16px;width:100%;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--borda);background:var(--campo);color:var(--txt)}
+label.lb{display:block;font-size:14px;color:var(--sub);margin:10px 0 4px}
+.err{font-size:15px;color:#F09595;min-height:20px;margin:6px 0;text-align:center}
+.teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.teclado button{height:64px;font-size:24px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.mini{background:rgba(255,255,255,0.05);border-radius:12px;padding:10px}
+.mini .v{font-size:20px;font-weight:700;color:var(--ouro)}
+.mini .l{font-size:12px;color:var(--sub)}
+.barra{height:8px;background:rgba(255,255,255,0.08);border-radius:4px;margin-bottom:18px}
+.barra div{height:8px;border-radius:4px;background:var(--ouro)}
+.lado{display:flex;gap:8px;margin-top:12px}
+.lado>*{flex:1;min-height:52px;font-size:16px}
+.centro{text-align:center}
+.pill{font-size:12px;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.pok{background:rgba(151,196,89,0.18);color:var(--ok)}
+.ppen{background:rgba(255,255,255,0.08);color:var(--sub)}
+.pcard{border:1px solid var(--borda);border-radius:14px;padding:10px;margin-bottom:10px;background:rgba(255,255,255,0.03)}
+.pcard .acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pcard .acoes>*{font-size:14px;padding:8px 10px}
+.hdr{display:flex;align-items:center;gap:12px;padding-bottom:12px;margin-bottom:8px;border-bottom:1px solid var(--borda)}
+.aovivo{display:inline-flex;align-items:center;gap:8px;background:var(--vermelho);color:#fff;font-weight:700;font-size:13px;letter-spacing:1px;padding:5px 12px;border-radius:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:#fff;animation:pisca 1s infinite}
+@keyframes pisca{50%{opacity:0.2}}
+.palco{border:1px solid var(--borda);border-radius:18px;padding:24px 16px;margin:14px 0;text-align:center;background:rgba(0,0,0,0.25);min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.susp span{animation:pisca 1.2s infinite}
+.susp span:nth-child(2){animation-delay:.2s}.susp span:nth-child(3){animation-delay:.4s}
+.pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(0.2);opacity:0}to{transform:scale(1);opacity:1}}
+.podio{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:26px 0 10px;min-height:300px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:140px}
+.bar{width:100%;border-radius:12px 12px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:10px;font-size:26px;font-weight:800;color:#1a1405;transform-origin:bottom;animation:sobe .9s ease-out both}
+@keyframes sobe{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.fade{animation:fade .6s ease-out both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tel{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:start}
+.tel .palco{min-height:440px}
+@media (max-width:820px){.tel{grid-template-columns:1fr}}
+body.modo-telao .podio{min-height:420px}
+body.modo-telao .col{max-width:200px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;background:#f5f1e6;color:#1a1405;padding:12px 18px;border-radius:12px;font-weight:600;max-width:90vw;text-align:center;display:none}
+.preview{display:flex;justify-content:center;margin:16px 0}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap"><div class="ph" id="app"><div class="centro" style="padding-top:4rem"><div style="font-size:48px">🎆</div><p class="mt">Carregando…</p></div></div></div>
+<input type="file" id="inCam" accept="image/*" capture="user" hidden>
+<input type="file" id="inGal" accept="image/*" hidden>
+<div id="toast"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, collection, onSnapshot, setDoc, updateDoc, addDoc, deleteDoc, writeBatch, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCIiJX6kcfzmB8tirlNHyS2VKns0ZBT9Mo",
+  authDomain: "amigo-secreto-mil26.firebaseapp.com",
+  projectId: "amigo-secreto-mil26",
+  storageBucket: "amigo-secreto-mil26.firebasestorage.app",
+  messagingSenderId: "504424665494",
+  appId: "1:504424665494:web:371da1da4fb0f633f28db7"
+};
+const db = getFirestore(initializeApp(firebaseConfig));
+
+const PRAZO_PADRAO = new Date("2027-01-01T00:30:00-03:00").getTime();
+const CORES = ["#E8C15A","#5DCAA5","#ED93B1","#85B7EB","#F0997B","#AFA9EC","#97C459","#FAC775","#5DCAA5","#F4C0D1"];
+const LS = {
+  get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
+  set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k) }catch(e){} }
+};
+const st = {
+  cfg:null, parts:[], palp:{}, revs:[], ok:{cfg:false,parts:false,palp:false,revs:false}, erro:"",
+  user:LS.get("as_user"), admin:LS.get("as_admin")==="1",
+  tela:"home", alvoLogin:null, pin:"", idx:0, err:"", tentativas:0, bloqAte:0,
+  fotoTmp:null, fotoVolta:"palpite", fotoModo:"eu", fotoAlvo:null,
+  confirmRem:null, confirmZerar:false,
+  shown:-1, fase:"mostrado", podioTelao:false, podioInit:true, sus:null, pt:null,
+  pendente:false, travAnt:null, salvando:false
+};
+const app = document.getElementById("app");
+
+function esc(t){ const d=document.createElement("div"); d.textContent=t==null?"":String(t); return d.innerHTML }
+function escA(t){ return esc(t).replace(/"/g,"&quot;") }
+function C(){ const c=st.cfg||{}; return { nome:c.nome||"Amigo secreto da virada", prazo:c.prazo||PRAZO_PADRAO, modo:c.modo||"auto", adminHash:c.adminHash||null } }
+function trav(){ const c=C(); if(c.modo==="fechado") return true; if(c.modo==="aberto") return false; return Date.now()>=c.prazo }
+function prazoTxt(){ return new Date(C().prazo).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}) }
+function cdTxt(){ if(trav()) return "Encerrado"; const t=Math.max(0,Math.floor((C().prazo-Date.now())/1000)),d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),s=t%60; return `${d}d ${String(h).padStart(2,"0")}h ${String(m).padStart(2,"0")}m ${String(s).padStart(2,"0")}s` }
+function P(id){ return st.parts.find(p=>p.id===id) }
+function me(){ return P(st.user) }
+function idxDe(id){ return Math.max(0,st.parts.findIndex(p=>p.id===id)) }
+function av(p,s){ s=s||44; if(!p) return ""; if(p.foto && String(p.foto).startsWith("data:image/")) return `<img class="av" alt="" src="${p.foto}" style="width:${s}px;height:${s}px">`; const ini=String(p.nome||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase(); return `<div class="av" style="width:${s}px;height:${s}px;background:${CORES[idxDe(p.id)%CORES.length]};font-size:${Math.round(s*0.38)}px">${esc(ini)}</div>` }
+function rota(){ const h=location.hash||""; if(h.startsWith("#/admin")) return "admin"; if(h.startsWith("#/telao")) return "telao"; return "app" }
+function toast(t){ const e=document.getElementById("toast"); e.textContent=t; e.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>e.style.display="none",2600) }
+function completo(uid){ const m=st.palp[uid]||{}; return st.parts.length>1 && st.parts.every(a=>a.id===uid || (m[a.id] && m[a.id]!==a.id && !!P(m[a.id]))) }
+function revelados(){ const n=st.revs.length; return st.fase==="suspense"?Math.max(0,n-1):n }
+function pts(uid,k){ let n=0; st.revs.slice(0,k).forEach(r=>{ if(r.quem!==uid && (st.palp[uid]||{})[r.quem]===r.tirou) n++ }); return n }
+function rank(k){ return st.parts.map(p=>({p,n:pts(p.id,k)})).sort((a,b)=>b.n-a.n || (a.p.concluidoEm||Infinity)-(b.p.concluidoEm||Infinity) || String(a.p.nome).localeCompare(String(b.p.nome))) }
+function linkApp(){ return location.href.split("#")[0] }
+function msgConvite(p){ return `Oi, ${p.nome}! 🎆 ${C().nome}: entra em ${linkApp()} , toca no seu nome, usa o PIN ${p.pin}, coloca sua foto e dá seus palpites até ${prazoTxt()}.` }
+function fmtLocal(ms){ const d=new Date(ms),z=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}` }
+function novoPin(){ let p; do{ p=String(Math.floor(1000+Math.random()*9000)) }while(st.parts.some(x=>x.pin===p)); return p }
+async function hash(t){ const s=t+"|amigo-secreto-mil26"; try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("") }catch(e){ let h=5381; for(const ch of s) h=((h<<5)+h+ch.charCodeAt(0))|0; return "f"+(h>>>0).toString(16) } }
+async function tenta(fn,ok){ try{ await fn(); if(ok) toast(ok) }catch(e){ console.error(e); toast("Não deu certo. Confira a internet e tente de novo.") } }
+
+function go(t){ st.tela=t; st.err=""; render(true); window.scrollTo(0,0) }
+
+function render(forcar){
+  document.body.classList.toggle("modo-telao", rota()==="telao");
+  const ae=document.activeElement;
+  if(!forcar && ae && app.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)){ st.pendente=true; return }
+  if(st.erro){ app.innerHTML=`<div class="centro" style="padding-top:4rem"><div style="font-size:48px">📡</div><h2>Sem conexão com o banco</h2><p class="mt">${esc(st.erro)}</p><button class="prim w100" onclick="location.reload()">Tentar de novo</button></div>`; return }
+  if(!Object.values(st.ok).every(Boolean)) return;
+  if(st.user && !me()){ st.user=null; LS.del("as_user"); if(rota()==="app" && st.tela!=="home" && st.tela!=="pin" && st.tela!=="aovivo" && st.tela!=="podio") st.tela="home" }
+  const r=rota();
+  let h="";
+  if(r==="telao") h=telaoHTML();
+  else if(r==="admin") h=st.admin?adminHTML():adminLoginHTML();
+  else h=appHTML();
+  app.innerHTML=h;
+}
+
+/* ---------- PARTICIPANTE ---------- */
+function hdr(){ const m=me(); if(!m) return ""; return `<div class="hdr">${av(m,44)}<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:17px">${esc(m.nome)}</div><button class="link" onclick="trocarFoto()">📷 Trocar foto</button></div><button onclick="sair()">Sair</button></div>` }
+function appHTML(){
+  const c=C(), t=st.tela;
+  if(t==="home"){
+    let h=`<div class="centro"><span class="tag">Réveillon 2027</span><h1>${esc(c.nome)} 🎆</h1></div>`;
+    if(!trav()) h+=`<div class="box"><div class="mt" style="margin:0 0 4px">⏳ Palpites encerram em</div><div class="cd cdv">${cdTxt()}</div><div class="mt" style="margin:4px 0 0">${prazoTxt()}</div></div><p class="mt">Toque no seu nome para entrar</p>`;
+    else h+=`<div class="box"><div style="font-size:18px;font-weight:600">🔒 Palpites encerrados</div><div class="mt" style="margin:4px 0 10px">Hora de descobrir quem tirou quem!</div><button class="vivo w100" onclick="go('aovivo')">🔴 Assistir à revelação ao vivo</button></div><p class="mt">Participantes</p>`;
+    if(!st.parts.length) h+=`<p class="mt centro">Ainda não tem participantes. Aguarde o organizador.</p>`;
+    st.parts.forEach(p=>h+=`<button class="big" onclick="entrar('${p.id}')">${av(p,44)}<span style="flex:1">${esc(p.nome)}</span>${completo(p.id)?'<span class="pill pok">✓</span>':''}</button>`);
+    h+=`<div class="lado"><button onclick="go('aovivo')">🔴 Ao vivo</button></div><div class="centro" style="margin-top:18px"><a class="link" href="#/admin">Área do organizador</a></div>`;
+    return h;
+  }
+  if(t==="pin"){
+    const p=P(st.alvoLogin); if(!p){ st.tela="home"; return appHTML() }
+    let h=`<button onclick="go('home')">← Voltar</button><div class="centro" style="margin-top:16px"><div style="display:flex;justify-content:center">${av(p,80)}</div><h2>Olá, ${esc(p.nome)}!</h2><p class="mt">Digite seu PIN de 4 números</p><div style="font-size:32px;letter-spacing:14px;margin:8px 0;color:var(--ouro)">${"●".repeat(st.pin.length)}${"○".repeat(4-st.pin.length)}</div></div><p class="err">${esc(st.err)}</p><div class="teclado">`;
+    [1,2,3,4,5,6,7,8,9,"",0,"⌫"].forEach(k=>h+=k===""?"<div></div>":`<button onclick="tecla('${k}')">${k}</button>`);
+    return h+`</div>`;
+  }
+  if(!me() && ["foto","palpite","fim","travado"].includes(t)){ st.tela="home"; return appHTML() }
+  if(t==="foto"){
+    const m=me();
+    let h=hdr()+`<div class="centro"><h2>Vamos colocar sua foto!</h2><p class="mt">Assim todo mundo te reconhece na revelação.</p></div><div class="preview">${st.fotoTmp?`<img class="av" alt="" src="${st.fotoTmp}" style="width:160px;height:160px">`:av(m,160)}</div>`;
+    if(!st.fotoTmp) h+=`<button class="big" onclick="abrirFoto('cam','eu')">📷 <span>Tirar foto agora</span></button><button class="big" onclick="abrirFoto('gal','eu')">🖼️ <span>Escolher da galeria</span></button><div class="centro"><button class="link" style="color:var(--sub)" onclick="go(st.fotoVolta)">Agora não</button></div>`;
+    else h+=`<button class="prim w100" onclick="salvarFoto()">${st.salvando?"Salvando…":"Ficou boa ✓"}</button><div style="height:10px"></div><button class="w100" onclick="st.fotoTmp=null;render(true)">Tirar outra</button>`;
+    return h+`<p class="err">${esc(st.err)}</p>`;
+  }
+  if(t==="palpite"){
+    if(trav()){ st.tela="travado"; return appHTML() }
+    const m=me(), alvos=st.parts.filter(p=>p.id!==m.id);
+    if(!alvos.length) return hdr()+`<p class="mt centro" style="margin-top:2rem">Ainda não há outras pessoas cadastradas.</p>`;
+    st.idx=Math.min(st.idx,alvos.length-1);
+    const a=alvos[st.idx], ops=st.parts.filter(p=>p.id!==a.id), meu=(st.palp[m.id]||{})[a.id];
+    let h=hdr()+`<p class="mt">Pergunta ${st.idx+1} de ${alvos.length}</p><div class="barra"><div style="width:${(st.idx+1)/alvos.length*100}%"></div></div><div class="centro"><div style="display:flex;justify-content:center">${av(a,84)}</div><h2>Quem ${esc(a.nome)} tirou?</h2></div>`;
+    ops.forEach(o=>h+=`<button class="big ${meu===o.id?'sel':''}" onclick="marca('${a.id}','${o.id}')">${av(o,38)}<span>${meu===o.id?"✓ ":""}${esc(o.nome)}${o.id===m.id?" (você)":""}</span></button>`);
+    return h+`<p class="err">${esc(st.err)}</p><div class="lado"><button onclick="ant()">← Anterior</button><button class="prim" onclick="prox()">${st.idx===alvos.length-1?"Concluir ✓":"Próxima →"}</button></div>`;
+  }
+  if(t==="fim") return hdr()+`<div class="centro" style="padding-top:2rem"><div style="font-size:64px">🥂</div><h2>Palpites salvos!</h2><p class="mt">Você pode mudar até ${prazoTxt()}. Depois disso, é só acompanhar a revelação ao vivo.</p><button class="w100" onclick="st.idx=0;go('palpite')">✏️ Revisar meus palpites</button><div style="height:10px"></div><button class="w100" onclick="go('home')">Voltar ao início</button></div>`;
+  if(t==="travado") return hdr()+`<div class="centro" style="padding-top:2rem"><div style="font-size:56px">🔒</div><h2>Palpites encerrados</h2><p class="mt">Agora é com a revelação ao vivo!</p><button class="vivo w100" onclick="go('aovivo')">🔴 Assistir ao vivo</button><div style="height:10px"></div><button onclick="go('home')">Voltar</button></div>`;
+  if(t==="aovivo"){
+    const N=st.parts.length, n=st.revs.length, acabou=N>0&&n===N&&st.fase==="mostrado";
+    let h=`<div style="display:flex;justify-content:space-between;align-items:center"><button onclick="go('home')">← Voltar</button><span class="aovivo"><span class="dot"></span>AO VIVO</span></div>`;
+    if(trav()&&n>0) h+=`<p class="mt centro" style="margin:12px 0 0">Revelação ${revelados()} de ${N}</p>`;
+    h+=palco(false);
+    if(acabou) h+=`<button class="prim w100" onclick="abrirPodio()">🏆 Ver o pódio</button>`;
+    if(revelados()>0) h+=`<h3>Ranking parcial</h3>`+rankingHTML(revelados());
+    return h;
+  }
+  if(t==="podio") return `<div style="display:flex;justify-content:space-between;align-items:center"><button onclick="go('aovivo')">← Voltar</button><span class="tag">Resultado final</span></div>`+podioHTML(false);
+  st.tela="home"; return appHTML();
+}
+
+function palco(big){
+  const n=st.revs.length;
+  if(!trav()) return `<div class="palco"><div style="font-size:${big?72:48}px">⏳</div><h2 style="margin:0">A revelação começa depois do prazo</h2><div class="cd cdv" style="${big?'font-size:44px':''}">${cdTxt()}</div><p class="mt">${prazoTxt()}</p></div>`;
+  if(n===0) return `<div class="palco"><div style="font-size:${big?80:56}px">🎆</div><h2 style="margin:0;${big?'font-size:34px':''}">Prepare-se!</h2><p class="mt">A revelação vai começar a qualquer momento</p></div>`;
+  const r=st.revs[n-1], a=P(r.quem), b=P(r.tirou);
+  if(!a||!b) return `<div class="palco"><p class="mt">Atualizando…</p></div>`;
+  if(st.fase==="suspense") return `<div class="palco">${av(a,big?150:88)}<div style="font-size:${big?40:24}px;font-weight:600">${esc(a.nome)} tirou<span class="susp"><span>.</span><span>.</span><span>.</span></span></div><div style="font-size:${big?40:28}px">🥁</div></div>`;
+  const ac=st.parts.filter(u=>u.id!==r.quem && (st.palp[u.id]||{})[r.quem]===r.tirou).length;
+  return `<div class="palco"><div style="display:flex;align-items:center;gap:10px">${av(a,big?64:48)}<span style="font-size:${big?26:18}px">${esc(a.nome)} tirou</span></div><div class="pop">${av(b,big?190:110)}</div><div class="pop" style="font-size:${big?48:30}px;font-weight:800;color:var(--ouro)">${esc(b.nome)}!</div><div class="mt" style="margin:0;font-size:${big?20:15}px">${ac} de ${st.parts.length-1} acertaram</div></div>`;
+}
+function rankingHTML(k,big){
+  return rank(k).map((x,i)=>`<div class="row" style="${big?'font-size:20px;padding:12px 0':''}"><span class="nm"><span style="width:28px;color:var(--sub)">${i+1}º</span>${av(x.p,big?44:32)}${esc(x.p.nome)}</span><span style="font-weight:700;color:var(--ouro)">${x.n}</span></div>`).join("");
+}
+function podioHTML(big){
+  const l=rank(st.revs.length), top=l.slice(0,3), alt=big?{0:230,1:170,2:120}:{0:170,1:125,2:90}, cor={0:"#E8C15A",1:"#C9CCD6",2:"#D9895B"}, atraso={2:0.3,1:1.2,0:2.1}, med=["🥇","🥈","🥉"];
+  let h=`<div class="centro"><h1 style="margin-top:14px;${big?'font-size:40px':''}">Pódio da virada 🏆</h1></div><div class="podio">`;
+  [1,0,2].forEach(k=>{ const x=top[k]; if(!x) return; h+=`<div class="col"><div class="fade" style="animation-delay:${atraso[k]+0.7}s;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="font-size:${big?40:26}px">${med[k]}</div>${av(x.p,k===0?(big?110:72):(big?84:56))}<div style="font-weight:700;text-align:center;font-size:${big?22:15}px">${esc(x.p.nome)}</div><div class="mt" style="margin:0;font-size:${big?17:13}px">${x.n} ${x.n===1?"acerto":"acertos"}</div></div><div class="bar" style="height:${alt[k]}px;background:${cor[k]};animation-delay:${atraso[k]}s">${k+1}º</div></div>` });
+  h+=`</div>`;
+  l.slice(3).forEach((x,i)=>h+=`<div class="row fade" style="animation-delay:3.2s"><span class="nm"><span style="width:28px;color:var(--sub)">${i+4}º</span>${av(x.p,32)}${esc(x.p.nome)}</span><span style="font-weight:700">${x.n}</span></div>`);
+  return h+`<p class="mt fade centro" style="margin-top:16px;animation-delay:3.4s;font-size:${big?22:15}px">Feliz 2027! 🥂</p>`;
+}
+
+/* ---------- TELÃO ---------- */
+function telaoHTML(){
+  const c=C(), N=st.parts.length, n=st.revs.length;
+  if(st.podioInit){ st.podioInit=false; st.podioTelao=N>0&&n===N }
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><span class="tag">Réveillon 2027</span><h1 style="font-size:32px">${esc(c.nome)} 🎆</h1></div>${trav()?'<span class="aovivo" style="font-size:16px"><span class="dot"></span>AO VIVO</span>':''}</div>`;
+  if(st.podioTelao && N>0 && n===N) return h+podioHTML(true);
+  h+=`<div class="tel"><div>${trav()&&n>0?`<p class="mt centro" style="margin:12px 0 0;font-size:18px">Revelação ${revelados()} de ${N}</p>`:""}${palco(true)}</div><div>`;
+  if(trav() && revelados()>0) h+=`<h3 style="font-size:24px">Ranking</h3>`+rankingHTML(revelados(),true);
+  else{ const feitos=st.parts.filter(p=>completo(p.id)).length; h+=`<h3 style="font-size:24px">Participantes</h3><p class="mt" style="font-size:17px">${feitos} de ${N} já deram seus palpites</p>`+st.parts.map(p=>`<div class="row" style="font-size:19px"><span class="nm">${av(p,40)}${esc(p.nome)}</span>${completo(p.id)?'<span class="pill pok">✓</span>':'<span class="pill ppen">⏳</span>'}</div>`).join(""); }
+  return h+`</div></div>`;
+}
+
+/* ---------- ADMIN ---------- */
+function adminLoginHTML(){
+  const c=C();
+  if(!c.adminHash) return `<a class="btn" href="#/">← Voltar</a><h2>Criar PIN do organizador</h2><p class="mt">Primeiro acesso: escolha um PIN de 4 números. Ele vai proteger esta área.</p><label class="lb">PIN</label><input class="ed" id="ap1" type="password" inputmode="numeric" maxlength="4"><label class="lb">Repita o PIN</label><input class="ed" id="ap2" type="password" inputmode="numeric" maxlength="4"><p class="err">${esc(st.err)}</p><button class="prim w100" onclick="criarAdmin()">Criar e entrar</button>`;
+  return `<a class="btn" href="#/">← Voltar</a><h2>Área do organizador</h2><p class="mt">Digite o PIN do organizador</p><input class="ed" id="ap" type="password" inputmode="numeric" maxlength="4" onkeydown="if(event.key==='Enter')entrarAdmin()"><p class="err">${esc(st.err)}</p><button class="prim w100" onclick="entrarAdmin()">Entrar</button>`;
+}
+function adminHTML(){
+  const c=C(), N=st.parts.length, feitos=st.parts.filter(p=>completo(p.id)).length, n=st.revs.length;
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><a class="btn" href="#/">← App</a><a class="btn" href="#/telao" target="_blank">📺 Abrir telão</a><button onclick="sairAdmin()">Sair</button></div><h2>Painel do organizador</h2>
+  <div class="cards"><div class="mini"><div class="v">${feitos}/${N}</div><div class="l">palpites completos</div></div><div class="mini"><div class="v">${trav()?"🔒":"🔓"}</div><div class="l">${trav()?"encerrado":"aberto"}</div></div><div class="mini"><div class="v">${n}/${N}</div><div class="l">revelados</div></div></div>`;
+  /* revelação */
+  h+=`<h3>🔴 Revelação ao vivo</h3>`;
+  if(!trav()) h+=`<p class="mt">Os lançamentos ficam liberados quando os palpites estiverem encerrados (pelo prazo ou pelo botão "Encerrar agora").</p>`;
+  else{
+    const usadosQ=new Set(st.revs.map(r=>r.quem)), usadosT=new Set(st.revs.map(r=>r.tirou));
+    const ult=st.revs[n-1];
+    if(ult&&P(ult.quem)&&P(ult.tirou)) h+=`<p class="mt">Último: <b>${esc(P(ult.quem).nome)}</b> tirou <b>${esc(P(ult.tirou).nome)}</b></p>`;
+    if(n<N){
+      h+=`<label class="lb">Quem tirou</label><select id="selQ"><option value="">— escolha —</option>${st.parts.filter(p=>!usadosQ.has(p.id)).map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join("")}</select>
+      <label class="lb">Tirou quem</label><select id="selT"><option value="">— escolha —</option>${st.parts.filter(p=>!usadosT.has(p.id)).map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join("")}</select>
+      <button class="vivo w100" style="margin-top:12px" onclick="lancar()">🎁 Lançar revelação</button>`;
+    } else h+=`<p class="mt">✅ Todos os pares foram revelados. O pódio aparece no app e no telão.</p>`;
+    if(n>0) h+=`<button class="w100" style="margin-top:10px" onclick="desfazer()">↩️ Desfazer último lançamento</button>`;
+  }
+  /* configurações */
+  h+=`<h3>⚙️ Configurações</h3><label class="lb">Nome do evento</label><input class="ed" id="cfgNome" value="${escA(c.nome)}"><label class="lb">Prazo dos palpites</label><input class="ed" id="cfgPrazo" type="datetime-local" value="${fmtLocal(c.prazo)}"><button class="prim w100" style="margin-top:10px" onclick="salvarCfg()">Salvar configurações</button>
+  <label class="lb" style="margin-top:14px">Encerramento dos palpites</label><div class="lado" style="margin-top:0;flex-wrap:wrap">
+  <button class="${c.modo==='auto'?'sel':''}" onclick="setModo('auto')">⏱️ Pelo prazo</button><button class="${c.modo==='fechado'?'sel':''}" onclick="setModo('fechado')">🔒 Encerrar agora</button><button class="${c.modo==='aberto'?'sel':''}" onclick="setModo('aberto')">🔓 Reabrir</button></div>`;
+  /* participantes */
+  h+=`<h3>👥 Participantes (${N})</h3><p class="mt">Toque no nome para editar. Você vê só quem já palpitou, nunca os palpites.</p>`;
+  st.parts.forEach(p=>{
+    const ok=completo(p.id), wa="https://wa.me/?text="+encodeURIComponent(msgConvite(p));
+    h+=`<div class="pcard"><div class="nm">${av(p,42)}<input class="ed" value="${escA(p.nome)}" onchange="renomear('${p.id}',this)"><span class="pill ${ok?'pok':'ppen'}">${ok?"✓ palpitou":"⏳ pendente"}</span></div>
+    <div class="acoes"><span class="btn" style="cursor:default">PIN <b style="color:var(--ouro)">${esc(p.pin)}</b></span><button onclick="regPin('${p.id}')">🔄 Novo PIN</button><button onclick="abrirFoto('gal','admin','${p.id}')">📷 Foto</button>${p.foto?`<button onclick="tirarFoto('${p.id}')">🚫 Sem foto</button>`:""}<button onclick="copiar('${p.id}')">📋 Copiar convite</button><a class="btn" href="${wa}" target="_blank" rel="noopener">💬 WhatsApp</a>${st.confirmRem===p.id?`<button class="perigo" onclick="remover('${p.id}')">⚠️ Confirmar remoção</button><button onclick="st.confirmRem=null;render(true)">Cancelar</button>`:`<button class="perigo" onclick="remover('${p.id}')">✕ Remover</button>`}</div></div>`;
+  });
+  h+=`<div class="lado"><input class="ed" id="novo" placeholder="Nome do novo participante" style="flex:2" onkeydown="if(event.key==='Enter')adicionar()"><button class="prim" onclick="adicionar()">＋ Adicionar</button></div>`;
+  /* testes */
+  h+=`<h3>🧪 Testes</h3><p class="mt">Use para testar antes da festa. "Zerar jogo" apaga palpites e revelações e mantém participantes, fotos e configurações.</p>
+  <button class="w100" onclick="preencher()">🎲 Preencher palpites aleatórios</button><div style="height:10px"></div>
+  ${st.confirmZerar?`<div class="lado" style="margin-top:0"><button class="perigo" onclick="zerar()">⚠️ Confirmar: zerar tudo</button><button onclick="st.confirmZerar=false;render(true)">Cancelar</button></div>`:`<button class="w100 perigo" onclick="zerar()">🧹 Zerar jogo</button>`}
+  <p class="mt centro" style="margin-top:20px">Link do app: ${esc(linkApp())}<br>Telão: ${esc(linkApp())}#/telao</p>`;
+  return h;
+}
+
+/* ---------- AÇÕES ---------- */
+function entrar(id){ if(st.user===id && me()){ posLogin(); return } st.alvoLogin=id; st.pin=""; go("pin") }
+function posLogin(){ const m=me(); const alvos=st.parts.filter(p=>p.id!==m.id), mm=st.palp[m.id]||{}; const i=alvos.findIndex(a=>!mm[a.id]); st.idx=i<0?0:i; const dest=trav()?"travado":"palpite"; if(!m.foto){ st.fotoVolta=dest; st.fotoTmp=null; go("foto") } else go(dest) }
+function tecla(k){
+  st.err="";
+  if(Date.now()<st.bloqAte){ st.err=`Muitas tentativas. Aguarde ${Math.ceil((st.bloqAte-Date.now())/1000)} segundos.`; st.pin=""; render(true); return }
+  if(k==="⌫") st.pin=st.pin.slice(0,-1); else if(st.pin.length<4) st.pin+=k;
+  if(st.pin.length===4){
+    const p=P(st.alvoLogin);
+    if(p && String(p.pin)===st.pin){ st.tentativas=0; st.user=p.id; LS.set("as_user",p.id); st.pin=""; posLogin(); return }
+    st.tentativas++; st.pin="";
+    if(st.tentativas>=5){ st.bloqAte=Date.now()+60000; st.tentativas=0; st.err="Muitas tentativas. Aguarde 1 minuto." } else st.err="PIN incorreto, tente de novo";
+  }
+  render(true);
+}
+function sair(){ st.user=null; LS.del("as_user"); go("home") }
+function trocarFoto(){ st.fotoVolta=(st.tela==="foto")?"palpite":st.tela; if(trav()&&st.fotoVolta==="palpite") st.fotoVolta="travado"; st.fotoTmp=null; go("foto") }
+function abrirFoto(tipo,modo,alvo){ st.fotoModo=modo; st.fotoAlvo=alvo||null; const el=document.getElementById(tipo==="cam"?"inCam":"inGal"); el.value=""; el.click() }
+function processa(file){
+  return new Promise((ok,falha)=>{
+    if(!file||!file.type.startsWith("image/")) return falha(new Error("arquivo"));
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{ const S=360, cv=document.createElement("canvas"); cv.width=S; cv.height=S; const lado=Math.min(img.width,img.height), sx=(img.width-lado)/2, sy=(img.height-lado)/2; cv.getContext("2d").drawImage(img,sx,sy,lado,lado,0,0,S,S); URL.revokeObjectURL(url); ok(cv.toDataURL("image/jpeg",0.72)) };
+    img.onerror=()=>{ URL.revokeObjectURL(url); falha(new Error("imagem")) };
+    img.src=url;
+  });
+}
+async function fotoEscolhida(ev){
+  const f=ev.target.files&&ev.target.files[0]; if(!f) return;
+  try{
+    const d=await processa(f);
+    if(st.fotoModo==="admin"&&st.fotoAlvo){ await tenta(()=>updateDoc(doc(db,"participantes",st.fotoAlvo),{foto:d}),"Foto atualizada!") }
+    else{ st.fotoTmp=d; st.err=""; render(true) }
+  }catch(e){ toast("Não consegui abrir essa imagem. Tente outra.") }
+}
+document.getElementById("inCam").addEventListener("change",fotoEscolhida);
+document.getElementById("inGal").addEventListener("change",fotoEscolhida);
+async function salvarFoto(){ const m=me(); if(!m||!st.fotoTmp||st.salvando) return; st.salvando=true; render(true); try{ await updateDoc(doc(db,"participantes",m.id),{foto:st.fotoTmp}); st.fotoTmp=null; st.salvando=false; toast("Foto salva!"); go(st.fotoVolta) }catch(e){ st.salvando=false; st.err="Não consegui salvar. Confira a internet e tente de novo."; render(true) } }
+async function marca(a,o){
+  if(trav()){ st.err="Os palpites já foram encerrados."; render(true); return }
+  const m=me(); if(!m) return;
+  st.palp[m.id]={...(st.palp[m.id]||{}),[a]:o}; st.err=""; render(true);
+  try{ await setDoc(doc(db,"palpites",m.id),{m:{[a]:o}},{merge:true}) }catch(e){ toast("Não consegui salvar esse palpite. Confira a internet.") }
+}
+function ant(){ if(st.idx>0){ st.idx--; st.err=""; render(true) } else go("home") }
+async function prox(){
+  const m=me(), alvos=st.parts.filter(p=>p.id!==m.id), a=alvos[st.idx];
+  if(!(st.palp[m.id]||{})[a.id]){ st.err="Escolha uma pessoa antes de continuar"; render(true); return }
+  if(st.idx<alvos.length-1){ st.idx++; st.err=""; render(true); window.scrollTo(0,0); return }
+  if(!completo(m.id)){ const mm=st.palp[m.id]||{}; st.idx=Math.max(0,alvos.findIndex(x=>!mm[x.id])); st.err="Falta responder esta pergunta"; render(true); return }
+  if(!m.concluidoEm) await tenta(()=>updateDoc(doc(db,"participantes",m.id),{concluidoEm:Date.now()}));
+  boom(4); go("fim");
+}
+function abrirPodio(){ go("podio"); [0.4,1.3,2.3,2.9,3.6].forEach(t=>setTimeout(()=>boom(4),t*1000)) }
+
+async function criarAdmin(){
+  const a=document.getElementById("ap1").value.trim(), b=document.getElementById("ap2").value.trim();
+  if(!/^\d{4}$/.test(a)){ st.err="O PIN precisa ter 4 números"; render(true); return }
+  if(a!==b){ st.err="Os dois PINs não são iguais"; render(true); return }
+  const c=C(); await tenta(async()=>{ await setDoc(doc(db,"config","main"),{nome:c.nome,prazo:c.prazo,modo:c.modo,adminHash:await hash(a)},{merge:true}); st.admin=true; LS.set("as_admin","1"); st.err=""; render(true) },"PIN criado!");
+}
+async function entrarAdmin(){
+  const a=document.getElementById("ap").value.trim();
+  if((await hash(a))===C().adminHash){ st.admin=true; LS.set("as_admin","1"); st.err=""; render(true) }
+  else{ st.err="PIN incorreto"; render(true) }
+}
+function sairAdmin(){ st.admin=false; LS.del("as_admin"); location.hash="#/"; render(true) }
+async function salvarCfg(){
+  const nome=document.getElementById("cfgNome").value.trim(), pv=document.getElementById("cfgPrazo").value;
+  if(!nome){ toast("O nome do evento não pode ficar vazio"); return }
+  const pz=new Date(pv).getTime(); if(!pv||isNaN(pz)){ toast("Data e hora inválidas"); return }
+  await tenta(()=>setDoc(doc(db,"config","main"),{nome,prazo:pz},{merge:true}),"Configurações salvas!");
+}
+async function setModo(m){ await tenta(()=>setDoc(doc(db,"config","main"),{modo:m},{merge:true}), m==="fechado"?"Palpites encerrados":m==="aberto"?"Palpites reabertos":"Voltou a seguir o prazo") }
+function nomeExiste(v,id){ return st.parts.some(p=>p.id!==id && String(p.nome).toLowerCase()===v.toLowerCase()) }
+async function renomear(id,el){ const v=el.value.trim(); if(!v){ toast("O nome não pode ficar vazio"); render(true); return } if(nomeExiste(v,id)){ toast("Já existe alguém com esse nome"); render(true); return } await tenta(()=>updateDoc(doc(db,"participantes",id),{nome:v}),"Nome atualizado") }
+async function adicionar(){ const el=document.getElementById("novo"), v=el.value.trim(); if(!v){ toast("Digite um nome para adicionar"); return } if(nomeExiste(v,null)){ toast("Já existe alguém com esse nome"); return } el.value=""; await tenta(()=>addDoc(collection(db,"participantes"),{nome:v,pin:novoPin(),foto:null,concluidoEm:null,criadoEm:Date.now()}),`${v} adicionado(a)`) }
+async function regPin(id){ await tenta(()=>updateDoc(doc(db,"participantes",id),{pin:novoPin()}),"Novo PIN gerado") }
+async function tirarFoto(id){ await tenta(()=>updateDoc(doc(db,"participantes",id),{foto:null}),"Foto removida") }
+async function copiar(id){
+  const p=P(id); if(!p) return; const t=msgConvite(p);
+  try{ await navigator.clipboard.writeText(t); toast("Convite copiado!") }
+  catch(e){ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); toast("Convite copiado!") }catch(x){ toast("Não consegui copiar") } ta.remove() }
+}
+async function remover(id){
+  if(st.confirmRem!==id){ st.confirmRem=id; render(true); return }
+  st.confirmRem=null;
+  await tenta(async()=>{
+    const b=writeBatch(db);
+    b.delete(doc(db,"participantes",id)); b.delete(doc(db,"palpites",id));
+    for(const [u,m] of Object.entries(st.palp)){ if(u===id) continue; const n={}; let mud=false; for(const [a,o] of Object.entries(m)){ if(a===id||o===id){ mud=true; continue } n[a]=o } if(mud) b.set(doc(db,"palpites",u),{m:n}) }
+    st.revs.forEach(r=>{ if(r.quem===id||r.tirou===id) b.delete(doc(db,"revelacoes",r.id)) });
+    await b.commit();
+  },"Participante removido");
+}
+async function lancar(){
+  const q=document.getElementById("selQ").value, t=document.getElementById("selT").value;
+  if(!q||!t){ toast("Escolha as duas pessoas"); return }
+  if(q===t){ toast("Uma pessoa não pode ter tirado ela mesma"); return }
+  if(st.revs.some(r=>r.quem===q)){ toast("Essa pessoa já foi lançada"); return }
+  if(st.revs.some(r=>r.tirou===t)){ toast("Essa pessoa já foi tirada"); return }
+  const ordem=st.revs.reduce((m,r)=>Math.max(m,r.ordem||0),0)+1;
+  await tenta(()=>addDoc(collection(db,"revelacoes"),{quem:q,tirou:t,ordem,em:Date.now()}),"Revelação lançada! 🎆");
+}
+async function desfazer(){ const u=st.revs[st.revs.length-1]; if(!u) return; await tenta(()=>deleteDoc(doc(db,"revelacoes",u.id)),"Último lançamento desfeito") }
+async function preencher(){
+  if(st.parts.length<2){ toast("Cadastre pelo menos 2 pessoas"); return }
+  await tenta(async()=>{
+    const b=writeBatch(db); let i=0;
+    st.parts.forEach(p=>{
+      if(completo(p.id)) return;
+      const m={...(st.palp[p.id]||{})};
+      st.parts.forEach(a=>{ if(a.id===p.id) return; if(!m[a.id]||!P(m[a.id])||m[a.id]===a.id){ const ops=st.parts.filter(x=>x.id!==a.id); m[a.id]=ops[Math.floor(Math.random()*ops.length)].id } });
+      b.set(doc(db,"palpites",p.id),{m});
+      if(!p.concluidoEm) b.update(doc(db,"participantes",p.id),{concluidoEm:Date.now()+(i++)});
+    });
+    await b.commit();
+  },"Palpites de teste preenchidos");
+}
+async function zerar(){
+  if(!st.confirmZerar){ st.confirmZerar=true; render(true); return }
+  st.confirmZerar=false;
+  await tenta(async()=>{
+    const b=writeBatch(db);
+    Object.keys(st.palp).forEach(u=>b.delete(doc(db,"palpites",u)));
+    st.revs.forEach(r=>b.delete(doc(db,"revelacoes",r.id)));
+    st.parts.forEach(p=>b.update(doc(db,"participantes",p.id),{concluidoEm:null}));
+    await b.commit();
+  },"Jogo zerado");
+}
+
+Object.assign(window,{st,go,render,entrar,tecla,sair,trocarFoto,abrirFoto,salvarFoto,marca,ant,prox,abrirPodio,criarAdmin,entrarAdmin,sairAdmin,salvarCfg,setModo,renomear,adicionar,regPin,tirarFoto,copiar,remover,lancar,desfazer,preencher,zerar});
+
+/* ---------- TEMPO REAL ---------- */
+function falha(e){ console.error(e); st.erro=(e&&e.code==="permission-denied")?"O banco recusou o acesso. Confira as regras do Firestore.":"Confira sua internet e tente de novo."; render(true) }
+onSnapshot(doc(db,"config","main"),s=>{ st.cfg=s.exists()?s.data():null; st.ok.cfg=true; render(false) },falha);
+onSnapshot(query(collection(db,"participantes"),orderBy("criadoEm")),s=>{ st.parts=s.docs.map(d=>({id:d.id,...d.data()})); st.ok.parts=true; render(false) },falha);
+onSnapshot(collection(db,"palpites"),s=>{ const p={}; s.docs.forEach(d=>p[d.id]=d.data().m||{}); st.palp=p; st.ok.palp=true; render(false) },falha);
+onSnapshot(query(collection(db,"revelacoes"),orderBy("ordem")),s=>{
+  st.revs=s.docs.map(d=>({id:d.id,...d.data()})); st.ok.revs=true;
+  const n=st.revs.length;
+  if(st.shown<0){ st.shown=n; st.fase="mostrado" }
+  else if(n>st.shown){
+    st.shown=n; st.fase="suspense"; st.podioTelao=false; clearTimeout(st.sus); clearTimeout(st.pt);
+    st.sus=setTimeout(()=>{
+      st.fase="mostrado"; boom(6); render(false);
+      if(st.parts.length>0 && st.revs.length===st.parts.length) st.pt=setTimeout(()=>{ st.podioTelao=true; render(false); if(rota()==="telao") [0.3,1.2,2.2,2.8,3.5].forEach(t=>setTimeout(()=>boom(5),t*1000)) },4500);
+    },2600);
+  }
+  else if(n<st.shown){ st.shown=n; st.fase="mostrado"; st.podioTelao=false; clearTimeout(st.sus); clearTimeout(st.pt) }
+  render(false);
+},falha);
+document.addEventListener("focusout",()=>{ if(st.pendente){ st.pendente=false; setTimeout(()=>{ const ae=document.activeElement; if(!(ae&&app.contains(ae)&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) render(true); else st.pendente=true },50) } });
+addEventListener("hashchange",()=>{ st.err=""; render(true); window.scrollTo(0,0) });
+setInterval(()=>{ document.querySelectorAll(".cdv").forEach(e=>e.textContent=cdTxt()); const t=trav(); if(st.travAnt!==null && t!==st.travAnt) render(false); st.travAnt=t },1000);
+
+/* ---------- FOGOS ---------- */
+const cv=document.getElementById("fx"), cx=cv.getContext("2d"); let parts=[];
+function rs(){ const d=window.devicePixelRatio||1; cv.width=innerWidth*d; cv.height=innerHeight*d; cx.setTransform(d,0,0,d,0,0) } rs(); addEventListener("resize",rs);
+const FC=["#E8C15A","#F0997B","#85B7EB","#ED93B1","#5DCAA5","#ffffff","#FAC775"];
+function burst(x,y,c){ for(let i=0;i<55;i++){ const a=Math.random()*Math.PI*2,v=1+Math.random()*3.6; parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:55+Math.random()*35,c}) } }
+function boom(n){ n=n||3; for(let i=0;i<n;i++) setTimeout(()=>burst(innerWidth*(0.12+Math.random()*0.76),innerHeight*(0.1+Math.random()*0.35),FC[Math.floor(Math.random()*FC.length)]),i*260) }
+function loop(){ cx.clearRect(0,0,innerWidth,innerHeight); parts=parts.filter(p=>p.l>0); for(const p of parts){ p.x+=p.vx; p.y+=p.vy; p.vy+=0.04; p.vx*=0.985; p.vy*=0.985; p.l--; cx.globalAlpha=Math.min(1,p.l/40); cx.fillStyle=p.c; cx.beginPath(); cx.arc(p.x,p.y,2.2,0,7); cx.fill() } cx.globalAlpha=1; requestAnimationFrame(loop) } loop();
+setInterval(()=>{ if(!document.hidden && Math.random()<0.5) boom(1) },2600);
+</script>
+</body>
+</html>
