@@ -8,7 +8,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Amigo Secreto">
 <title>Amigo Secreto da Virada</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%86%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#0b1026;--card:rgba(18,24,58,0.85);--txt:#f5f1e6;--sub:#b9b6c9;--borda:rgba(232,193,90,0.28);--ouro:#E8C15A;--ouro-bg:rgba(232,193,90,0.14);--vermelho:#E24B4A;--ok:#97C459;--campo:#141a40}
 *{box-sizing:border-box}
@@ -326,7 +329,7 @@ function appHTML(){
     else h+=`<div class="box"><div style="font-size:18px;font-weight:600">🔒 Palpites encerrados</div><div class="mt" style="margin:4px 0 10px">Hora de descobrir quem tirou quem!</div><button class="vivo w100" onclick="go('aovivo')">🔴 Assistir à revelação ao vivo</button></div><p class="mt">Participantes</p>`;
     if(!st.parts.length) h+=`<p class="mt centro">Ainda não tem participantes. Aguarde o organizador.</p>`;
     st.parts.forEach(p=>h+=`<button class="big" onclick="entrar('${p.id}')">${av(p,44)}<span style="flex:1">${esc(p.nome)}</span>${completo(p.id)?'<span class="pill pok">✓</span>':''}</button>`);
-    h+=`<div class="lado"><button onclick="go('aovivo')">🔴 Ao vivo</button></div><div class="centro" style="margin-top:18px"><a class="link" href="#/admin">Área do organizador</a></div>`;
+    h+=`<div class="lado"><button onclick="go('aovivo')">🔴 Ao vivo</button></div>`+instalarHTML()+`<div class="centro" style="margin-top:18px"><a class="link" href="#/admin">Área do organizador</a></div>`;
     return h;
   }
   if(t==="pin"){
@@ -368,6 +371,26 @@ function appHTML(){
   if(t==="verPalpites") return abas()+palpitesHTML(st.verId,`go('${st.voltarVer}')`,false);
   st.tela="home"; return appHTML();
 }
+
+/* ---------- INSTALAR APP ---------- */
+let pedidoInstalar=null;
+function instalado(){ return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches) || navigator.standalone===true }
+function ehIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1) }
+function instalarHTML(){
+  if(instalado()) return "";
+  if(pedidoInstalar) return `<button class="prim w100" style="margin-top:12px" onclick="instalarApp()">📲 Instalar o app no celular</button>`;
+  if(ehIOS()) return `<div class="box" style="text-align:left"><b>📲 Instalar no iPhone</b><p class="mt" style="margin:6px 0 0">Abra este link no <b>Safari</b>, toque em <b>Compartilhar</b> (o quadrado com a seta pra cima) e depois em <b>"Adicionar à Tela de Início"</b>.</p></div>`;
+  return `<div class="box" style="text-align:left"><b>📲 Instalar o app</b><p class="mt" style="margin:6px 0 0">No Chrome, toque nos <b>três pontinhos ⋮</b> e depois em <b>"Instalar app"</b> ou <b>"Adicionar à tela inicial"</b>.</p></div>`;
+}
+async function instalarApp(){
+  if(!pedidoInstalar) return;
+  pedidoInstalar.prompt();
+  try{ await pedidoInstalar.userChoice }catch(e){}
+  pedidoInstalar=null; render(true);
+}
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); pedidoInstalar=e; render(false) });
+addEventListener("appinstalled",()=>{ pedidoInstalar=null; toast("App instalado! 🎉"); render(false) });
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 function palco(big){
   const n=st.revs.length;
@@ -828,7 +851,7 @@ async function zerarBingo(){
   },"Bingo zerado");
 }
 
-Object.assign(window,{st,go,render,entrar,tecla,sair,trocarFoto,abrirFoto,salvarFoto,marca,ant,prox,abrirPodio,verPalpites,criarAdmin,entrarAdmin,sairAdmin,salvarCfg,setModo,setTelao,renomear,adicionar,regPin,tirarFoto,copiar,remover,lancar,desfazer,girarPodio,preencher,zerar,trocaAba,alternarSom,editarCel,definirNum,aleatoria,limparCartela,marcarNum,pedirBingo,abrirMontagem,comecarRodada,avancar,setModoSorteio,setIntervalo,girarBingo,zerarBingo});
+Object.assign(window,{instalarApp,st,go,render,entrar,tecla,sair,trocarFoto,abrirFoto,salvarFoto,marca,ant,prox,abrirPodio,verPalpites,criarAdmin,entrarAdmin,sairAdmin,salvarCfg,setModo,setTelao,renomear,adicionar,regPin,tirarFoto,copiar,remover,lancar,desfazer,girarPodio,preencher,zerar,trocaAba,alternarSom,editarCel,definirNum,aleatoria,limparCartela,marcarNum,pedirBingo,abrirMontagem,comecarRodada,avancar,setModoSorteio,setIntervalo,girarBingo,zerarBingo});
 
 /* ---------- TEMPO REAL ---------- */
 function falha(e){ console.error(e); st.erro=(e&&e.code==="permission-denied")?"O banco recusou o acesso. Confira as regras do Firestore.":"Confira sua internet e tente de novo."; render(true) }
