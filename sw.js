@@ -1,5 +1,5 @@
-/* Amigo Secreto da Virada · service worker · versão 2.2 */
-const CACHE = "amigo-secreto-v3";
+/* Amigo Secreto da Virada · service worker · versão 2.3 */
+const CACHE = "amigo-secreto-v4";
 const BASE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 const SDK = "https://www.gstatic.com/firebasejs/";
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).catch(() => {})); self.skipWaiting(); });

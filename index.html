@@ -222,7 +222,7 @@ body.tvmode{overflow:hidden}
 <div id="ov" role="dialog" aria-modal="true" aria-live="assertive"></div>
 <div id="toasts" aria-live="polite"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
-<div id="versao" aria-hidden="true">versão 2.2</div>
+<div id="versao" aria-hidden="true">versão 2.3</div>
 <input type="file" id="inCam" accept="image/*" capture="user" hidden>
 <input type="file" id="inGal" accept="image/*" hidden>
 <script>
@@ -249,7 +249,7 @@ catch(e){ db = getFirestore(fbApp) }
 window.__ok = true;
 
 /* ================= CONSTANTES ================= */
-const VERSAO = "2.2";
+const VERSAO = "2.3";
 const PRAZO_PADRAO = new Date("2027-01-01T00:30:00-03:00").getTime();
 const CORES = ["#F2C65A","#5DCAA5","#ED93B1","#85B7EB","#F0997B","#AFA9EC","#97C459","#FAC775","#7FD1E0","#F4A3C0","#C3B1FF","#FFB86B"];
 const PREMIOS = [{n:"1ª linha",p:"🍫 Bombom"},{n:"2ª linha",p:"🍫 Bombom"},{n:"Cartela cheia",p:"🏆 Prêmio principal"}];
@@ -313,7 +313,8 @@ const st = {
   shown:-1, fase:"mostrado", sus:null, cTab:0, edit:null,
   marcoAuto:Date.now(), recebidoEm:0, avancando:false, vistoSort:-1, vistoVenc:-1, vistasRoletas:null, pausadoAqui:false, wake:null, claimando:false,
   bolaNova:false, banner:null, bannerAte:0, admTab:"geral", aoVivo:false, revSel:{q:null,t:null}, showPin:{},
-  online:navigator.onLine!==false, tvIniciado:false, fresh:{}, verId:null
+  online:navigator.onLine!==false, tvIniciado:false, fresh:{}, verId:null,
+  tirei:null, tireiUid:null, tireiVerAte:0
 };
 
 /* ================= UTILIDADES ================= */
@@ -358,7 +359,7 @@ x:'<path d="M18 6L6 18M6 6l12 12"/>',play:'<path d="M7 4l13 8-13 8z"/>',sound:'<
 camera:'<path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/>',
 image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
 chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
-refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>',undo:'<path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/>'};
+refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>',eye:'<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',eyeOff:'<path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-7 0-11-7-11-7a19 19 0 0 1 5-5.9M9.9 5.2A9.9 9.9 0 0 1 12 5c7 0 11 7 11 7a19 19 0 0 1-2.2 3.2M1 1l22 22"/>',undo:'<path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/>'};
 const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||""}</svg>`;
 function rota(){ const h=location.hash||""; if(h.startsWith("#/admin")) return "admin"; if(h.startsWith("#/telao")) return "telao"; return "app" }
 function toast(t,k=""){ const e=document.createElement("div"); e.className="toast "+k; e.innerHTML=(k==="ok"?ic("check",18):"")+`<span>${esc(t)}</span>`; $("#toasts").appendChild(e); setTimeout(()=>e.remove(),3400) }
@@ -761,15 +762,15 @@ function quizHTML(){
   if(!tot) return `<div class="card center"><div class="h2">Ainda não há outras pessoas</div><p class="sub mt8">Aguarde o organizador cadastrar todo mundo.</p></div>`;
   const i=Math.min(st.qIdx,tot-1), a=al[i], resp=respostasValidas(u), cur=resp[a], r=Object.keys(resp).length;
   const usado={}; for(const [t,x] of Object.entries(resp)) if(t!==a) usado[x]=t;
-  const ops=st.parts.filter(o=>o.id!==a), liv=ops.filter(o=>!usado[o.id]), uso=ops.filter(o=>usado[o.id]);
+  const tq=tireiValido(), ops=st.parts.filter(o=>o.id!==a&&o.id!==tq), liv=ops.filter(o=>!usado[o.id]), uso=ops.filter(o=>usado[o.id]);
   const bt=o=>{ const sel=cur===o.id, u2=usado[o.id]; return `<button class="opt ${sel?"sel":""} ${u2?"used":""}" role="radio" aria-checked="${sel}" onclick="escolher('${a}','${o.id}')">${av(o,36)}<span class="grow">${esc(o.nome)}${o.id===u?' <span class="small" style="display:inline">(você)</span>':""}${u2?`<span class="small">já usado no ${esc(nomeDe(u2))}</span>`:""}</span>${sel?stIcon(a):""}</button>` };
   const soDono=!cur&&!liv.length;
   return `<div class="topbar"><button class="iconbtn" onclick="goTab('inicio')" aria-label="Voltar ao início">${ic("back")}</button><div class="grow"><div class="small">Pergunta <b>${i+1}</b> de ${tot}</div><div class="progress mt8"><i style="width:${r/tot*100}%"></i></div></div>${syncChip()}</div>
   <div class="qdots" aria-label="Perguntas">${al.map((x,j)=>`<button class="qd ${resp[x]?"done":""} ${j===i?"cur":""}" onclick="st.qIdx=${j};render(true)" aria-label="Pergunta ${j+1}${resp[x]?", respondida":""}"></button>`).join("")}</div>
   <div class="slide" style="margin-top:14px"><div class="center">${av(a,92)}<h2 class="h1 mt12">Quem <span style="color:var(--gold)">${esc(nomeDe(a))}</span> tirou?</h2><p class="small mt8">${r} respondidas · ${tot-r} restantes</p></div>
-  ${soDono?`<div class="card warn mt16 small"><b>Sobrou só o próprio ${esc(nomeDe(a))}</b>, e ninguém tira a si mesmo. Toque num nome já usado aqui embaixo para trocar de lugar.</div>`:""}
+  ${soDono?`<div class="card warn mt16 small"><b>Sobrou só o próprio ${esc(nomeDe(a))}</b>, e ninguém tira a si mesmo${tq?" (quem você tirou fica de fora)":""}. Toque num nome já usado aqui embaixo para trocar de lugar.</div>`:""}
   ${liv.length?`<div class="opts mt16" role="radiogroup" aria-label="Quem ${esc(nomeDe(a))} tirou">${liv.map(bt).join("")}</div>`:""}
-  ${uso.length?`<div class="small mt16" style="margin-bottom:8px">Já usados (cada pessoa só pode ser escolhida uma vez) · tocar troca de lugar</div><div class="opts">${uso.map(bt).join("")}</div>`:""}</div>
+  ${uso.length?`<div class="small mt16" style="margin-bottom:8px">Já usados (cada pessoa só pode ser escolhida uma vez) · tocar troca de lugar</div><div class="opts">${uso.map(bt).join("")}</div>`:""}${tq?`<p class="small mt12">🙈 1 nome escondido: quem você tirou (nunca é a resposta certa).</p>`:""}</div>${tireiCard()}
   <div class="row mt16"><button class="btn" onclick="qNav(-1)" ${i===0?"disabled":""}>Anterior</button><button class="btn pri grow" onclick="qNav(1)">${i===tot-1?"Revisar tudo":"Próxima"}</button></div>
   <p class="small center mt12">Ao tocar num nome, passamos sozinhos para a próxima.<br>${ic("check",12)} salvo no servidor · ${ic("cloud",12)} guardado só neste aparelho</p>`;
 }
@@ -780,10 +781,7 @@ function escolher(a,o){
   const m={...respostasValidas(u)};
   const outro=Object.keys(m).find(t=>t!==a&&m[t]===o);
   if(outro){ delete m[outro]; st.pendTargets.add(outro); toast(`${nomeDe(o)} saiu da pergunta de ${nomeDe(outro)}, que ficou em aberto.`) }
-  m[a]=o; st.palp[u]=m; st.pendTargets.add(a); render(true);
-  st.salvandoN++;
-  setDoc(doc(db,"palpites",u),{m}).then(()=>{ st.salvandoN--; if(st.salvandoN<=0){ st.salvandoN=0; st.pendTargets.clear() } render(false) })
-    .catch(e=>{ st.salvandoN--; console.error(e); toast(erroMsg(e),"bad"); render(false) });
+  m[a]=o; st.pendTargets.add(a); gravarPalpites(m);
   clearTimeout(advT); advT=setTimeout(()=>{
     if(st.tab!=="palpites"||st.quizMode!=="quiz") return;
     const al=alvosDe(u), rr=respostasValidas(u), nx=al.findIndex((x,j)=>j>st.qIdx&&!rr[x]), qualquer=al.findIndex(x=>!rr[x]);
@@ -791,13 +789,58 @@ function escolher(a,o){
     render(true); scrollTo(0,0);
   },420);
 }
+function gravarPalpites(m){
+  const u=st.user; if(!u) return;
+  st.palp[u]=m; render(true);
+  st.salvandoN++;
+  setDoc(doc(db,"palpites",u),{m}).then(()=>{ st.salvandoN--; if(st.salvandoN<=0){ st.salvandoN=0; st.pendTargets.clear() } render(false) })
+    .catch(e=>{ st.salvandoN--; console.error(e); toast(erroMsg(e),"bad"); render(false) });
+}
+function limparPalpites(){
+  if(trav()){ toast("Os palpites já foram encerrados."); return }
+  confirmar({t:"Limpar todos os seus palpites?",d:"Todas as suas respostas serão apagadas e você começa do zero. Quem você tirou continua guardado.",ok:"Limpar tudo",perigo:true,fn:()=>{
+    const u=st.user; if(!u||trav()) return;
+    Object.keys(palpDe(u)).forEach(a=>st.pendTargets.add(a));
+    st.quizMode="quiz"; st.qIdx=0; gravarPalpites({});
+    if(me()&&me().concluidoEm) updateDoc(doc(db,"participantes",u),{concluidoEm:null}).catch(e=>console.error(e));
+    toast("Palpites apagados. Pode começar de novo.","ok"); scrollTo(0,0);
+  }});
+}
+/* ---------- quem eu tirei (guardado escondido; o nome só aparece no olhinho) ---------- */
+function tireiValido(){ const t=st.tirei; return t&&t!==st.user&&P(t)?t:null }
+function tireiCard(){
+  if(trav()) return "";
+  const t=tireiValido(), ver=Date.now()<st.tireiVerAte;
+  if(!t) return `<div class="card mt16 small row"><div class="grow">💡 <b style="color:var(--txt)">Dica:</b> quem você tirou nunca é a resposta certa pra ninguém. Marque aqui e essa pessoa sai da lista, escondida.</div><button class="btn sm" onclick="escolherTirei()">Quem eu tirei</button></div>`;
+  return `<div class="card mt16 row"><div class="grow"><div class="small">Quem eu tirei</div><div style="font-weight:800;font-size:18px;letter-spacing:${ver?"0":".2em"}">${ver?esc(nomeDe(t)):"••••••"}</div><div class="small">Fica fora da lista de palpites.</div></div><button class="iconbtn" onclick="verTirei()" aria-label="${ver?"Esconder":"Mostrar por 5 segundos"} quem eu tirei">${ic(ver?"eyeOff":"eye",20)}</button><button class="btn sm" onclick="escolherTirei()">Trocar</button></div>`;
+}
+function verTirei(){ if(Date.now()<st.tireiVerAte) st.tireiVerAte=0; else { st.tireiVerAte=Date.now()+5000; setTimeout(()=>render(true),5100) } render(true) }
+function escolherTirei(){
+  const u=st.user; if(!u) return;
+  openSheet(`<h2 class="h2">Quem você tirou?</h2><p class="sub mt8">Fica guardado escondido. O nome só aparece quando você tocar no 👁, e some sozinho em 5 segundos.</p><div class="pick mt16">${st.parts.filter(p=>p.id!==u).map(p=>`<button onclick="definirTirei('${p.id}')">${av(p,44)}${esc(p.nome)}</button>`).join("")}</div>${tireiValido()?`<button class="btn ghost block mt12" onclick="definirTirei(null)">Não quero informar</button>`:""}<button class="btn block mt8" onclick="closeSheet()">Cancelar</button>`);
+}
+async function definirTirei(id){
+  fecharSheetSilencioso();
+  const u=st.user; if(!u) return;
+  if(id&&(!P(id)||id===u)) return;
+  st.tirei=id; st.tireiVerAte=0;
+  if(id&&!trav()){
+    const m={...respostasValidas(u)}, abertas=Object.keys(m).filter(a=>m[a]===id);
+    if(abertas.length){ abertas.forEach(a=>{ delete m[a]; st.pendTargets.add(a) }); gravarPalpites(m); toast(`${abertas.length} pergunta ficou em aberto: esse nome era um palpite garantidamente errado.`) }
+  }
+  render(true);
+  try{ if(id) await setDoc(doc(db,"tirei",u),{tirou:id,em:Date.now()}); else await deleteDoc(doc(db,"tirei",u)); toast(id?"Guardado escondido ✓":"Removido","ok") }
+  catch(e){ console.error(e); toast(erroMsg(e),"bad") }
+}
 function qNav(d){ const tot=N()-1; if(d>0&&st.qIdx>=tot-1){ st.quizMode="review"; render(true); scrollTo(0,0); return } st.qIdx=Math.max(0,Math.min(tot-1,st.qIdx+d)); render(true); scrollTo(0,0) }
 function reviewHTML(){
   const u=st.user, al=alvosDe(u), resp=respostasValidas(u), falt=al.filter(a=>!resp[a]);
   return `<div class="topbar"><button class="iconbtn" onclick="st.quizMode='quiz';render(true)" aria-label="Voltar às perguntas">${ic("back")}</button><div class="grow"><div class="h2">Revise seus palpites</div><div class="small">${al.length-falt.length} de ${al.length} respondidas</div></div>${syncChip()}</div>
   ${falt.length?`<div class="card warn"><b>Faltam ${falt.length}:</b> ${falt.map(a=>esc(nomeDe(a))).join(", ")}<div class="mt12"><button class="btn pri sm" onclick="continuar()">Responder agora</button></div></div>`:""}
   <div class="card mt12 list">${al.map((a,j)=>{ const x=resp[a]; return `<div class="it">${av(a,36)}<div class="grow"><div style="font-weight:700">${esc(nomeDe(a))} tirou</div><div class="small">${x?esc(nomeDe(x)):'<span style="color:var(--gold)">sem resposta</span>'}</div></div>${x?stIcon(a):""}<button class="iconbtn" onclick="st.qIdx=${j};st.quizMode='quiz';render(true);scrollTo(0,0)" aria-label="Mudar palpite de ${esc(nomeDe(a))}">${ic("edit",18)}</button></div>` }).join("")}</div>
-  <button class="btn pri lg block mt16" ${falt.length?"disabled":""} onclick="concluirPalpites()">Concluir palpites</button>`;
+  <button class="btn pri lg block mt16" ${falt.length?"disabled":""} onclick="concluirPalpites()">Concluir palpites</button>
+  ${tireiCard()}
+  ${al.length-falt.length?`<button class="btn ghost block mt16" style="color:#ff9b9b" onclick="limparPalpites()">Limpar todos os palpites</button>`:""}`;
 }
 async function concluirPalpites(){
   const m=me(); if(!m||!completo(m.id)) return;
@@ -1191,7 +1234,7 @@ function remover(id){
     if(!podeAgir()) return;
     await tenta(async()=>{
       const b=writeBatch(db);
-      b.delete(doc(db,"participantes",id)); b.delete(doc(db,"palpites",id));
+      b.delete(doc(db,"participantes",id)); b.delete(doc(db,"palpites",id)); b.delete(doc(db,"tirei",id));
       for(const [u,m] of Object.entries(st.palp)){ if(u===id) continue; const n={}; let mud=false; for(const [a,o] of Object.entries(m)){ if(a===id||o===id){ mud=true; continue } n[a]=o } if(mud) b.set(doc(db,"palpites",u),{m:n}) }
       st.revs.forEach(r=>{ if(r.quem===id||r.tirou===id) b.delete(doc(db,"revelacoes",r.id)) });
       st.cartelas.forEach(c=>{ if(c.uid===id) b.delete(doc(db,"cartelas",c.id)) });
@@ -1258,7 +1301,7 @@ async function prepararCartelas(){
   },"Cartelas de teste prontas");
 }
 function zerar(o){
-  openSheet(`<h2 class="h2">Zerar ${o==="amigo"?"o amigo secreto":"o bingo"}?</h2><p class="sub mt8">${o==="amigo"?"Apaga palpites, revelações e roletas do pódio. Participantes, fotos e configurações ficam.":"Apaga cartelas, números sorteados, pedidos e ganhadores do bingo."}</p><label class="small mt12" style="display:block" for="zz">Para confirmar, digite <b>ZERAR</b></label><input class="inp mt8" id="zz" autocomplete="off" oninput="document.getElementById('zbtn').disabled=this.value.trim().toUpperCase()!=='ZERAR'"><div class="row mt16"><button class="btn grow" onclick="closeSheet()">Cancelar</button><button id="zbtn" class="btn danger grow" disabled onclick="fazerZerar('${o}')">Zerar</button></div>`);
+  openSheet(`<h2 class="h2">Zerar ${o==="amigo"?"o amigo secreto":"o bingo"}?</h2><p class="sub mt8">${o==="amigo"?"Apaga palpites, o \"quem eu tirei\" de cada um, revelações e roletas do pódio. Participantes, fotos e configurações ficam.":"Apaga cartelas, números sorteados, pedidos e ganhadores do bingo."}</p><label class="small mt12" style="display:block" for="zz">Para confirmar, digite <b>ZERAR</b></label><input class="inp mt8" id="zz" autocomplete="off" oninput="document.getElementById('zbtn').disabled=this.value.trim().toUpperCase()!=='ZERAR'"><div class="row mt16"><button class="btn grow" onclick="closeSheet()">Cancelar</button><button id="zbtn" class="btn danger grow" disabled onclick="fazerZerar('${o}')">Zerar</button></div>`);
 }
 async function fazerZerar(o){
   fecharSheetSilencioso(); if(!podeAgir()) return;
@@ -1267,7 +1310,7 @@ async function fazerZerar(o){
     Object.keys(st.palp).forEach(u=>b.delete(doc(db,"palpites",u)));
     st.revs.forEach(r=>b.delete(doc(db,"revelacoes",r.id)));
     st.roletas.filter(r=>r.tipo==="podio").forEach(r=>b.delete(doc(db,"roletas",r.id)));
-    st.parts.forEach(p=>b.update(doc(db,"participantes",p.id),{concluidoEm:null}));
+    st.parts.forEach(p=>{ b.update(doc(db,"participantes",p.id),{concluidoEm:null}); b.delete(doc(db,"tirei",p.id)) });
     await b.commit();
   },"Amigo secreto zerado");
   else await tenta(async()=>{
@@ -1447,7 +1490,7 @@ function render(forcar){
 addEventListener("resize",()=>{ fxResize(); scaleTv() });
 document.addEventListener("fullscreenchange",()=>setTimeout(scaleTv,80));
 
-Object.assign(window,{st,render,closeSheet,sheetOk,goTab,entrar,tecla,sair,trocarFoto,abrirFoto,salvarFoto,perfil,alternar,continuar,escolher,qNav,concluirPalpites,verPalpites,regras,confirmarBingo,pedirBingo,marcarNum,editarCel,definirNum,completar,gerarNova,limparCartela,instalarApp,
+Object.assign(window,{limparPalpites,escolherTirei,definirTirei,verTirei,st,render,closeSheet,sheetOk,goTab,entrar,tecla,sair,trocarFoto,abrirFoto,salvarFoto,perfil,alternar,continuar,escolher,qNav,concluirPalpites,verPalpites,regras,confirmarBingo,pedirBingo,marcarNum,editarCel,definirNum,completar,gerarNova,limparCartela,instalarApp,
   criarAdmin,entrarAdmin,sairAdmin,salvarCfg,setModo,encerrar,reabrir,adiarPrazo,lembrarPendentes,setCena,renomear,adicionar,regPin,tirarFoto,copiar,pessoaAcoes,remover,lancar,desfazer,girarPodio,preencher,prepararCartelas,zerar,fazerZerar,abrirMontagem,comecarRodada,setModoSorteio,setIntervalo,avancar,girarBingo,assumirSorteio,iniciarTelao,tvFull,fecharSheetSilencioso});
 
 /* ================= TEMPO REAL ================= */
@@ -1492,6 +1535,16 @@ onSnapshot(collection(db,"roletas"),s=>{
   else lista.filter(r=>!st.vistasRoletas.has(r.id)).sort((a,b)=>(a.em||0)-(b.em||0)).forEach(r=>{ st.vistasRoletas.add(r.id); ovRoleta(r); if(r.tipo==="podio") st.fresh.podio=Date.now()+DUR_ROLETA+1500 });
   st.roletas=lista; st.ok.roletas=true; render(false);
 },falha);
+let pararTirei=null;
+function ouvirTirei(){
+  if(rota()!=="app") return;
+  if(st.tireiUid===st.user) return;
+  if(pararTirei){ pararTirei(); pararTirei=null }
+  st.tireiUid=st.user; st.tirei=null;
+  if(!st.user) return;
+  const u=st.user;
+  pararTirei=onSnapshot(doc(db,"tirei",u),s=>{ if(st.user!==u) return; const d=s.exists()?s.data():null; st.tirei=d&&idOk(d.tirou)?d.tirou:null; render(false) },e=>console.error(e));
+}
 let ouvindoLock=false;
 function ouvirLock(){
   if(ouvindoLock||rota()!=="admin"||!st.admin) return; ouvindoLock=true;
@@ -1508,7 +1561,7 @@ document.addEventListener("visibilitychange",()=>{
 });
 let janelaEstava=false, sorteadorAntes=false, ultimoBat=0, travAnt=null;
 setInterval(()=>{
-  ouvirLock();
+  ouvirLock(); ouvirTirei();
   document.querySelectorAll(".cd").forEach(e=>e.textContent=cdTxt());
   document.querySelectorAll(".cdtv").forEach(e=>e.textContent=cdTv());
   document.querySelectorAll(".jan").forEach(e=>e.textContent=segJanela());
