@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1026">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -114,6 +114,14 @@ body.modo-telao .feed{font-size:19px}
 .roda-wrap{position:relative;width:min(80vw,380px);height:min(80vw,380px);margin:16px auto}
 .roda-wrap canvas{width:100%;height:100%;transition:transform 5.5s cubic-bezier(.15,.7,.12,1)}
 .seta{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #fff;z-index:2}
+.bola.nova{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both,brilho 1.4s ease-out}
+@keyframes brilho{0%{box-shadow:0 0 0 0 rgba(232,193,90,.8)}100%{box-shadow:0 0 0 22px rgba(232,193,90,0)}}
+.aviso-ok{background:rgba(151,196,89,0.16);border:1px solid rgba(151,196,89,0.5);border-radius:14px;padding:12px;text-align:center;margin:10px 0;font-weight:600}
+.alerta{background:rgba(226,75,74,0.14);border:1px solid rgba(226,75,74,0.55);border-radius:14px;padding:12px;margin:10px 0;font-size:15px}
+.opcoes{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.opcoes label{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--sub)}
+.opcoes input{width:22px;height:22px;accent-color:var(--ouro)}
+@media (prefers-reduced-motion:reduce){.bola.nova,.pop,.fade,.bar,.dot,.susp span{animation:none!important}}
 </style>
 </head>
 <body>
@@ -125,7 +133,7 @@ body.modo-telao .feed{font-size:19px}
 <div id="toast"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, collection, onSnapshot, setDoc, updateDoc, addDoc, deleteDoc, writeBatch, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, collection, onSnapshot, setDoc, updateDoc, addDoc, deleteDoc, writeBatch, query, orderBy, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCIiJX6kcfzmB8tirlNHyS2VKns0ZBT9Mo",
@@ -145,7 +153,40 @@ const CENTRO = 12, MIN_MANUAL = 3000;
 const LINHAS = [];
 for(let r=0;r<5;r++) LINHAS.push({key:"H"+(r+1), idx:[0,1,2,3,4].map(c=>r*5+c)});
 for(let c=0;c<5;c++) LINHAS.push({key:"V"+(c+1), idx:[0,1,2,3,4].map(r=>r*5+c)});
-const BINGO_PADRAO = {rodada:0, fase:"parado", sorteados:[], ultimo:null, premio:0, vencedores:[], resolvido:-1, pendente:null, telao:"amigo", modoSorteio:"manual", intervalo:7};
+const BINGO_PADRAO = {rodada:0, fase:"parado", sorteados:[], ultimo:null, premio:0, vencedores:[], resolvido:-1, pendente:null, telao:"amigo", modoSorteio:"manual", intervalo:7, pausado:false};
+const DUR_NUM_TELAO = 3000, DUR_VENC = 4200, DUR_ROLETA = 8200, LOCK_VELHO = 20000;
+const SID = Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+
+/* ---------- LIMPEZA DO QUE VEM DO BANCO (C5) ---------- */
+const ID_OK=/^[A-Za-z0-9_-]{1,64}$/;
+const FOTO_OK=/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
+const idOk=x=>typeof x==="string"&&ID_OK.test(x);
+const intOk=(x,min,max,pad)=>{ const n=Number(x); return Number.isInteger(n)&&n>=min&&n<=max?n:pad };
+const numOk=x=>intOk(x,1,90,null);
+const finito=(x,pad)=>{ const n=Number(x); return Number.isFinite(n)?n:pad };
+const txt=(x,max)=>x==null?"":String(x).slice(0,max);
+const umDe=(x,lista,pad)=>lista.includes(x)?x:pad;
+function listaNums(a){ const s=new Set(), out=[]; (Array.isArray(a)?a:[]).forEach(x=>{ const n=numOk(x); if(n!=null&&!s.has(n)){ s.add(n); out.push(n) } }); return out }
+function limparCfg(d){ if(!d) return null; return {nome:txt(d.nome,60), prazo:finito(d.prazo,PRAZO_PADRAO), modo:umDe(d.modo,["auto","fechado","aberto"],"auto"), adminHash:typeof d.adminHash==="string"?d.adminHash.slice(0,128):null} }
+function limparPart(id,d){ return {id, nome:txt(d.nome,40)||"?", pin:txt(d.pin,8).replace(/\D/g,"").slice(0,4), foto:(typeof d.foto==="string"&&d.foto.length<400000&&FOTO_OK.test(d.foto))?d.foto:null, concluidoEm:d.concluidoEm==null?null:finito(d.concluidoEm,null), criadoEm:finito(d.criadoEm,0)} }
+function limparPalp(d){ const m={}, o=(d&&typeof d.m==="object"&&d.m)||{}; for(const [a,x] of Object.entries(o)) if(idOk(a)&&idOk(x)) m[a]=x; return m }
+function limparRev(id,d){ return idOk(d.quem)&&idOk(d.tirou)?{id, quem:d.quem, tirou:d.tirou, ordem:finito(d.ordem,0), em:finito(d.em,0)}:null }
+function limparVenc(v){ if(!v||!idOk(v.uid)) return null; return {rodada:intOk(v.rodada,1,999,1), premio:intOk(v.premio,0,2,0), uid:v.uid, k:intOk(v.k,0,1,0), linha:txt(v.linha,20), em:finito(v.em,0), viaRoleta:!!v.viaRoleta} }
+function limparBingo(d){
+  if(!d) return null;
+  const pend=d.pendente&&Array.isArray(d.pendente.candidatos)?{candidatos:d.pendente.candidatos.filter(idOk), pedidos:(Array.isArray(d.pendente.pedidos)?d.pendente.pedidos:[]).filter(p=>p&&idOk(p.uid)).map(p=>({uid:p.uid,k:intOk(p.k,0,1,0),linha:txt(p.linha,20)}))}:null;
+  return {rodada:intOk(d.rodada,0,999,0), fase:umDe(d.fase,["parado","montagem","jogo","fim"],"parado"), sorteados:listaNums(d.sorteados), ultimo:d.ultimo&&numOk(d.ultimo.n)!=null?{n:numOk(d.ultimo.n),em:finito(d.ultimo.em,0)}:null,
+    premio:intOk(d.premio,0,2,0), vencedores:(Array.isArray(d.vencedores)?d.vencedores:[]).map(limparVenc).filter(Boolean), resolvido:intOk(d.resolvido,-1,90,-1),
+    pendente:pend&&pend.candidatos.length?pend:null, telao:umDe(d.telao,["amigo","bingo"],"amigo"), modoSorteio:umDe(d.modoSorteio,["manual","auto"],"manual"), intervalo:intOk(d.intervalo,3,60,7), pausado:!!d.pausado};
+}
+function limparCartelaDoc(id,d){
+  if(!idOk(d.uid)) return null;
+  const nums=(Array.isArray(d.nums)?d.nums:[]).slice(0,25).map(numOk); while(nums.length<25) nums.push(null); nums[CENTRO]=null;
+  return {id, uid:d.uid, rodada:intOk(d.rodada,1,999,1), k:intOk(d.k,0,1,0), nums, marcados:listaNums(d.marcados)};
+}
+function limparPedido(id,d){ if(!idOk(d.uid)) return null; return {id, uid:d.uid, rodada:intOk(d.rodada,1,999,1), premio:intOk(d.premio,0,2,0), janela:intOk(d.janela,0,90,0), valido:!!d.valido, conferido:!!d.conferido, motivo:txt(d.motivo,140), k:d.k==null?null:intOk(d.k,0,1,0), linha:txt(d.linha,20), em:finito(d.em,0)} }
+function limparRoleta(id,d){ const c=(Array.isArray(d.candidatos)?d.candidatos:[]).filter(idOk); if(!c.length||!idOk(d.vencedor)) return null; return {id, tipo:umDe(d.tipo,["podio","bingo"],"bingo"), pos:intOk(d.pos,1,3,1), candidatos:c, vencedor:d.vencedor, rodada:intOk(d.rodada,0,999,0), premio:intOk(d.premio,0,2,0), em:finito(d.em,0)} }
+function limparTrava(d){ const m={}, o=(d&&typeof d.mapa==="object"&&d.mapa)||{}; for(const [id,nums] of Object.entries(o)){ if(!ID_OK.test(id)) continue; const n=(Array.isArray(nums)?nums:[]).slice(0,25).map(numOk); while(n.length<25) n.push(null); n[CENTRO]=null; m[id]=n } return m }
 
 const LS = {
   get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
@@ -153,9 +194,11 @@ const LS = {
   del(k){ try{ localStorage.removeItem(k) }catch(e){} }
 };
 const st = {
-  cfg:null, parts:[], palp:{}, revs:[], bingo:null, cartelas:[], pedidos:[], roletas:[],
-  ok:{cfg:false,parts:false,palp:false,revs:false,bingo:false,cartelas:false,pedidos:false,roletas:false}, erro:"",
-  user:LS.get("as_user"), admin:LS.get("as_admin")==="1", som:LS.get("as_som")!=="0",
+  cfg:null, parts:[], palp:{}, revs:[], bingo:null, cartelas:[], pedidos:[], roletas:[], travas:{}, lock:null, lockVistoEm:0,
+  ok:{cfg:false,parts:false,palp:false,revs:false,bingo:false,cartelas:false,pedidos:false,roletas:false,travas:false}, erro:"",
+  user:LS.get("as_user"), admin:LS.get("as_admin")==="1",
+  somTelao:LS.get("as_som_telao")!=="0", somCel:LS.get("as_som_cel")==="1", vibrar:LS.get("as_vibrar")!=="0",
+  bolaNova:false, banner:null, bannerAte:0, pausadoAqui:false, wake:null, claimando:false,
   tela:"home", aba:"amigo", alvoLogin:null, pin:"", idx:0, err:"", tentativas:0, bloqAte:0,
   fotoTmp:null, fotoVolta:"palpite", fotoModo:"eu", fotoAlvo:null,
   confirmRem:null, confirmZerar:false, confirmZerarBingo:false,
@@ -177,7 +220,7 @@ function P(id){ return st.parts.find(p=>p.id===id) }
 function nomeDe(id){ const p=P(id); return p?p.nome:"(removido)" }
 function me(){ return P(st.user) }
 function idxDe(id){ return Math.max(0,st.parts.findIndex(p=>p.id===id)) }
-function av(p,s){ s=s||44; if(!p) return ""; if(p.foto && String(p.foto).startsWith("data:image/")) return `<img class="av" alt="" src="${p.foto}" style="width:${s}px;height:${s}px">`; const ini=String(p.nome||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase(); return `<div class="av" style="width:${s}px;height:${s}px;background:${CORES[idxDe(p.id)%CORES.length]};font-size:${Math.round(s*0.38)}px">${esc(ini)}</div>` }
+function av(p,s){ s=Math.round(Number(s)||44); if(!p) return ""; if(typeof p.foto==="string" && FOTO_OK.test(p.foto)) return `<img class="av" alt="" src="${escA(p.foto)}" style="width:${s}px;height:${s}px">`; const ini=String(p.nome||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase(); return `<div class="av" style="width:${s}px;height:${s}px;background:${CORES[idxDe(p.id)%CORES.length]};font-size:${Math.round(s*0.38)}px">${esc(ini)}</div>` }
 function rota(){ const h=location.hash||""; if(h.startsWith("#/admin")) return "admin"; if(h.startsWith("#/telao")) return "telao"; return "app" }
 function toast(t){ const e=document.getElementById("toast"); e.textContent=t; e.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>e.style.display="none",2800) }
 function completo(uid){ const m=st.palp[uid]||{}; return st.parts.length>1 && st.parts.every(a=>a.id===uid || (m[a.id] && m[a.id]!==a.id && !!P(m[a.id]))) }
@@ -222,8 +265,11 @@ function numsDe(c){ const n=(c&&Array.isArray(c.nums))?[...c.nums]:[]; while(n.l
 function prontas(uid,r){ const cs=cartasDe(uid,r); if(cs.length<nCartelas(r)) return false; return cs.every(c=>numsDe(c).filter(x=>x!=null).length===24) }
 function desclass(uid,r,premio){ return st.pedidos.some(p=>p.uid===uid && p.rodada===r && p.premio===premio && p.valido===false) }
 function linhasGanhas(uid,r,k){ return B().vencedores.filter(v=>v.uid===uid && v.rodada===r && v.k===k).map(v=>v.linha) }
-function validar(uid,r,premio){
-  const sort=new Set(B().sorteados), cs=cartasDe(uid,r);
+/* opts.sorteados: números válidos para a conferência; opts.trava: números travados no início da rodada */
+function validar(uid,r,premio,opts){
+  opts=opts||{};
+  const sort=new Set(opts.sorteados||B().sorteados), trava=opts.trava||null;
+  const cs=cartasDe(uid,r).map(c=>trava&&trava[c.id]?{...c,nums:trava[c.id]}:c);
   if(premio<2){
     const precisa=premio===0?1:2;
     let motivo=precisa===1?"nenhuma linha completa marcada":"a 2ª linha exige duas linhas completas na mesma cartela";
@@ -251,15 +297,77 @@ function validar(uid,r,premio){
 }
 function janelaAberta(){ const b=B(), cnt=b.sorteados.length; return b.fase==="jogo" && cnt>0 && !b.pendente && b.resolvido<cnt }
 function intervaloMs(){ return Math.max(3,Number(B().intervalo)||7)*1000 }
-function segJanela(){ if(filaAtiva) return Math.round(intervaloMs()/1000); return Math.max(0,Math.ceil((st.marcoAuto+intervaloMs()-Date.now())/1000)) }
-function textoJanela(big){ const b=B(); return b.modoSorteio==="auto"?`<div class="cd" style="${big?'font-size:40px':''}">⏱️ Próximo número em <span class="jan">${segJanela()}</span>s</div>`:`<div class="mt" style="margin:0;${big?'font-size:20px':''}">Marque e peça bingo antes do próximo número</div>` }
+function segJanela(){ return Math.max(0,Math.ceil((st.marcoAuto+intervaloMs()-Date.now())/1000)) }
+function textoJanela(big){ const b=B(); if(b.modoSorteio==="auto"&&b.pausado) return `<div class="mt" style="margin:0;${big?'font-size:20px':''}">⏸️ Sorteio pausado pelo organizador</div>`; return b.modoSorteio==="auto"?`<div class="cd" style="${big?'font-size:40px':''}">⏱️ Próximo número em <span class="jan">${segJanela()}</span>s</div>`:`<div class="mt" style="margin:0;${big?'font-size:20px':''}">Marque e peça bingo antes do próximo número</div>` }
+
+/* ---------- CONFERÊNCIA PELO ORGANIZADOR (C6) ---------- */
+function travaDe(r){ return st.travas["r"+r]||null }
+function conferirPedidos(d,cnt){
+  const vistos=new Set(), validos=[], reprovados=[];
+  st.pedidos.filter(p=>p.rodada===d.rodada&&p.premio===d.premio&&p.janela===cnt&&p.valido&&!p.conferido&&!String(p.id).startsWith("tmp"))
+    .sort((a,c)=>(a.em||0)-(c.em||0)).forEach(p=>{
+      if(vistos.has(p.uid)) return; vistos.add(p.uid);
+      const r=validar(p.uid,d.rodada,d.premio,{sorteados:d.sorteados,trava:travaDe(d.rodada)});
+      if(r.valido) validos.push({...p,k:r.k,linha:r.linha}); else reprovados.push({p,motivo:"conferência do organizador: "+r.motivo});
+    });
+  return {validos,reprovados};
+}
+function patchVencedor(d,p,viaRoleta,cnt){
+  const v={rodada:d.rodada,premio:d.premio,uid:p.uid,k:p.k??0,linha:p.linha||"",em:Date.now(),viaRoleta:!!viaRoleta};
+  const novo=d.premio+1;
+  return {vencedores:[...d.vencedores,v],premio:Math.min(novo,2),fase:novo>2?"fim":"jogo",pendente:null,resolvido:cnt};
+}
+async function marcarConferidos(validos,reprovados){
+  if(!validos.length&&!reprovados.length) return;
+  try{
+    const bt=writeBatch(db);
+    validos.forEach(p=>bt.update(doc(db,"pedidos",p.id),{conferido:true}));
+    reprovados.forEach(({p,motivo})=>bt.update(doc(db,"pedidos",p.id),{conferido:true,valido:false,motivo}));
+    await bt.commit();
+  }catch(e){ console.error(e) }
+}
+
+/* ---------- SORTEADOR ÚNICO (C7) E TELA ACESA (C8) ---------- */
+function lockLivre(){ const l=st.lock; return !l||!l.sid||(Date.now()-st.lockVistoEm>LOCK_VELHO) }
+function souSorteador(){ const l=st.lock; return !!(l&&l.sid===SID&&Date.now()-st.lockVistoEm<=LOCK_VELHO) }
+async function assumirSorteio(explicito){
+  if(st.claimando) return; st.claimando=true;
+  try{
+    const ref=doc(db,"config","sorteador"), visto=st.lock&&st.lock.sid, velho=lockLivre();
+    const ok=await runTransaction(db,async tx=>{
+      const s=await tx.get(ref), d=s.exists()?s.data():{};
+      /* só toma um sorteio parado: vazio, já é meu, ou é o mesmo dono que vimos sumir */
+      const podeTomar=!d.sid||d.sid===SID||(velho&&d.sid===visto);
+      if(!explicito&&!podeTomar) return false;
+      tx.set(ref,{sid:SID,em:Date.now(),desde:Date.now()});
+      return true;
+    });
+    if(ok){ st.pausadoAqui=false; st.marcoAuto=Date.now(); if(B().pausado) await updateDoc(doc(db,"config","bingo"),{pausado:false}); if(explicito) toast("Este aparelho agora faz o sorteio automático") }
+  }catch(e){ console.error(e); if(explicito) toast("Não consegui assumir o sorteio. Confira a internet.") }
+  finally{ st.claimando=false }
+}
+async function soltarSorteio(pausar){
+  try{
+    if(souSorteador()) await setDoc(doc(db,"config","sorteador"),{sid:null,em:Date.now()});
+    if(pausar&&B().modoSorteio==="auto"&&B().fase==="jogo") await updateDoc(doc(db,"config","bingo"),{pausado:true});
+  }catch(e){ console.error(e) }
+}
+async function batimento(){ if(souSorteador()) try{ await updateDoc(doc(db,"config","sorteador"),{em:Date.now()}) }catch(e){} }
+async function telaAcesa(quer){
+  try{
+    if(quer&&!st.wake&&"wakeLock" in navigator&&document.visibilityState==="visible"){ st.wake=await navigator.wakeLock.request("screen"); st.wake.addEventListener("release",()=>{ st.wake=null }) }
+    if(!quer&&st.wake){ const w=st.wake; st.wake=null; await w.release() }
+  }catch(e){ st.wake=null }
+}
+function precisaTelaAcesa(){ const b=B(); return rota()==="admin"&&st.admin&&b.modoSorteio==="auto"&&b.fase==="jogo"&&souSorteador() }
 
 /* ---------- SOM ---------- */
 let actx=null;
 function audio(){ try{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume() }catch(e){} return actx }
 document.addEventListener("pointerdown",()=>audio());
+function somAtivo(){ return rota()==="telao"?st.somTelao:st.somCel }
 function corneta(){
-  if(!st.som) return; const a=audio(); if(!a) return;
+  if(!somAtivo()) return; const a=audio(); if(!a) return;
   const t0=a.currentTime+0.02;
   [[523,0,0.14],[659,0.16,0.14],[784,0.32,0.5]].forEach(([f,ini,dur])=>{
     const o=a.createOscillator(), o2=a.createOscillator(), g=a.createGain(), fl=a.createBiquadFilter();
@@ -271,20 +379,40 @@ function corneta(){
   });
 }
 function falar(t,atraso){
-  if(!st.som || !("speechSynthesis" in window)) return;
+  if(!somAtivo() || !("speechSynthesis" in window)) return;
   setTimeout(()=>{ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="pt-BR"; u.rate=0.95; const v=speechSynthesis.getVoices().find(v=>/pt[-_]BR/i.test(v.lang)); if(v) u.voice=v; speechSynthesis.speak(u) }catch(e){} },atraso||0);
 }
-function alternarSom(){ st.som=!st.som; LS.set("as_som",st.som?"1":"0"); if(st.som){ audio(); falar("Som ligado") } render(true) }
+function alternarSom(){
+  if(rota()==="telao"){ st.somTelao=!st.somTelao; LS.set("as_som_telao",st.somTelao?"1":"0") }
+  else { st.somCel=!st.somCel; LS.set("as_som_cel",st.somCel?"1":"0") }
+  if(somAtivo()){ audio(); falar("Som ligado") } render(true)
+}
+function alternarVibrar(){ st.vibrar=!st.vibrar; LS.set("as_vibrar",st.vibrar?"1":"0"); if(st.vibrar) vibrar(60); render(true) }
+function vibrar(ms){ try{ if(st.vibrar&&navigator.vibrate) navigator.vibrate(ms) }catch(e){} }
+function opcoesCelHTML(){ return `<div class="opcoes"><label><input type="checkbox" ${st.vibrar?"checked":""} onchange="alternarVibrar()"> 📳 Vibrar quando sair número</label><label><input type="checkbox" ${st.somCel?"checked":""} onchange="alternarSom()"> 🔊 Som neste celular <span style="font-size:13px">(desligado por padrão, pra não fazer eco com o telão)</span></label></div>` }
 
 /* ---------- TELAS SOBREPOSTAS (número, roleta, vencedor) ---------- */
 const ov=document.getElementById("ov"); const fila=[]; let filaAtiva=false;
 function enfileirar(it){ fila.push(it); if(!filaAtiva) proximo() }
-function proximo(){ const it=fila.shift(); if(!it){ filaAtiva=false; ov.style.display="none"; ov.innerHTML=""; st.marcoAuto=Date.now(); render(false); return } filaAtiva=true; ov.style.display="flex"; ov.innerHTML=""; try{ it.show() }catch(e){ console.error(e) } setTimeout(proximo,it.dur) }
-function ovNumero(n){ enfileirar({dur:3000,show(){ ov.innerHTML=`<div class="ovtit">Número</div><div class="ovnum">${n}</div>`; corneta(); falar(`Número ${n}`,900) }}) }
-function ovVencedor(v){ enfileirar({dur:4200,show(){ const p=P(v.uid); ov.innerHTML=`<div class="ovtit">Rodada ${v.rodada} · ${esc(PREMIOS[v.premio])}</div><div class="pop" style="margin:18px 0">${av(p,140)}</div><div class="pop" style="font-size:40px;font-weight:800;color:var(--ouro)">${esc(nomeDe(v.uid))} ganhou!</div>`; corneta(); boom(6); falar(`${nomeDe(v.uid)} ganhou!`,800) }}) }
+function proximo(){ const it=fila.shift(); if(!it){ filaAtiva=false; ov.style.display="none"; ov.innerHTML=""; st.marcoAuto=Math.max(st.marcoAuto,Date.now()); render(false); return } filaAtiva=true; ov.style.display="flex"; ov.innerHTML=""; try{ it.show() }catch(e){ console.error(e) } setTimeout(proximo,it.dur) }
+/* C9: tela cheia do número só no telão; no celular e no painel, aviso que não bloqueia */
+function avisoNumero(n){
+  n=numOk(n); if(n==null) return;
+  if(rota()==="telao"){ enfileirar({dur:DUR_NUM_TELAO,show(){ ov.innerHTML=`<div class="ovtit">Número</div><div class="ovnum">${n}</div>`; corneta(); falar(`Número ${n}`,900) }}); return }
+  st.bolaNova=true; clearTimeout(st.bolaT); st.bolaT=setTimeout(()=>{ st.bolaNova=false },1500);
+  if(rota()==="app"&&me()) vibrar(80);
+  corneta(); falar(`Número ${n}`,900);
+}
+function avisoVencedor(v){
+  if(rota()==="telao"){ ovVencedor(v); return }
+  st.banner=`🏆 <b>${esc(nomeDe(v.uid))}</b> ganhou: ${esc(PREMIOS[v.premio])}!`; st.bannerAte=Date.now()+8000;
+  boom(5); corneta(); if(rota()==="admin") toast(`${nomeDe(v.uid)} ganhou: ${PREMIOS[v.premio]}`);
+  setTimeout(()=>render(false),8100);
+}
+function ovVencedor(v){ enfileirar({dur:DUR_VENC,show(){ const p=P(v.uid); ov.innerHTML=`<div class="ovtit">Rodada ${v.rodada} · ${esc(PREMIOS[v.premio])}</div><div class="pop" style="margin:18px 0">${av(p,140)}</div><div class="pop" style="font-size:40px;font-weight:800;color:var(--ouro)">${esc(nomeDe(v.uid))} ganhou!</div>`; corneta(); boom(6); falar(`${nomeDe(v.uid)} ganhou!`,800) }}) }
 function ovAviso(html,dur){ enfileirar({dur:dur||3500,show(){ ov.innerHTML=html }}) }
 function ovRoleta(r){
-  enfileirar({dur:8200,show(){
+  enfileirar({dur:DUR_ROLETA,show(){
     const cands=(r.candidatos||[]).map(id=>({id,nome:nomeDe(id)}));
     const titulo=r.tipo==="podio"?`Desempate do ${r.pos}º lugar`:`Desempate · Rodada ${r.rodada} · ${PREMIOS[r.premio]}`;
     ov.innerHTML=`<div class="ovtit">🎡 Roleta</div><div style="font-size:20px;margin-top:6px">${esc(titulo)}</div><div class="roda-wrap"><div class="seta"></div><canvas id="roda" width="600" height="600"></canvas></div><div id="rodaRes" style="font-size:34px;font-weight:800;color:var(--ouro);min-height:48px"></div>`;
@@ -293,7 +421,7 @@ function ovRoleta(r){
       g.save(); g.translate(300,300); g.rotate(-Math.PI/2+(i+0.5)*seg); g.textAlign="right"; g.fillStyle="#1a1405"; g.font="bold 34px system-ui,sans-serif"; g.fillText(String(c.nome).slice(0,14),270,12); g.restore() });
     const vi=Math.max(0,cands.findIndex(c=>c.id===r.vencedor)), segDeg=360/N, alvo=360*6-((vi+0.5)*segDeg)+(Math.random()-0.5)*segDeg*0.6;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ cv.style.transform=`rotate(${alvo}deg)` }));
-    if(st.som){ let t=0; const tick=()=>{ if(t>5200) return; const a=audio(); if(a){ const o=a.createOscillator(),gg=a.createGain(); o.frequency.value=900; gg.gain.value=0.05; o.connect(gg); gg.connect(a.destination); o.start(); o.stop(a.currentTime+0.03) } t+=60+t*0.06; setTimeout(tick,60+t*0.06) }; tick() }
+    if(somAtivo()){ let t=0; const tick=()=>{ if(t>5200) return; const a=audio(); if(a){ const o=a.createOscillator(),gg=a.createGain(); o.frequency.value=900; gg.gain.value=0.05; o.connect(gg); gg.connect(a.destination); o.start(); o.stop(a.currentTime+0.03) } t+=60+t*0.06; setTimeout(tick,60+t*0.06) }; tick() }
     setTimeout(()=>{ const el=document.getElementById("rodaRes"); const txt=r.tipo==="podio"?`${nomeDe(r.vencedor)} fica com o ${r.pos}º lugar!`:`${nomeDe(r.vencedor)} ganhou!`; if(el) el.textContent=txt; corneta(); boom(6); falar(txt,600) },5700);
   }});
 }
@@ -433,7 +561,8 @@ function bingoHTML(){
   let h=`<div class="centro"><span class="tag">Bingo da virada</span><h1>🎱 Rodada ${b.rodada}</h1></div>`;
   if(!m) return h+`<div class="box"><p style="margin:0 0 10px">Entre com seu nome e PIN para jogar.</p><button class="prim w100" onclick="trocaAba('amigo')">Entrar</button></div>`+vencedoresHTML();
   h=hdr()+h;
-  const somBtn=`<div class="centro" style="margin:6px 0"><button class="link" onclick="alternarSom()">${st.som?"🔊 Som ligado":"🔇 Som desligado"}</button></div>`;
+  const somBtn=opcoesCelHTML();
+  if(st.banner&&Date.now()<st.bannerAte) h+=`<div class="aviso-ok" role="status">${st.banner}</div>`;
   if(b.fase==="montagem"){
     h+=`<p class="mt centro">Monte ${nCartelas(b.rodada)===2?"suas 2 cartelas":"sua cartela"}: 24 números de 1 a 90 (a ⭐ do meio é bônus). Toque numa casa para escolher o número, ou use "Aleatória".</p>`;
     for(let k=0;k<nCartelas(b.rodada);k++) h+=editorHTML(k);
@@ -442,13 +571,13 @@ function bingoHTML(){
   if(b.fase==="jogo"){
     const ult=b.sorteados[b.sorteados.length-1], dq=desclass(m.id,b.rodada,b.premio), aberta=janelaAberta();
     h+=`<div class="box"><div class="mt" style="margin:0">Valendo: <b style="color:var(--ouro)">${esc(PREMIOS[b.premio])}</b></div><div class="mt" style="margin:4px 0 0;font-size:13px">${esc(REGRAS[b.premio])}</div>`;
-    h+=ult?`<div style="margin:10px 0"><div class="bola">${ult}</div></div>`:`<p class="mt" style="margin:10px 0">Aguardando o primeiro número…</p>`;
+    h+=ult?`<div style="margin:10px 0" aria-live="polite" aria-atomic="true"><div class="bola ${st.bolaNova?'nova':''}" aria-label="Número da vez: ${ult}">${ult}</div></div>`:`<p class="mt" style="margin:10px 0">Aguardando o primeiro número…</p>`;
     h+=b.pendente?`<div style="font-weight:700">🎡 Empate! Aguardando a roleta</div>`:aberta?textoJanela(false):`<div class="mt" style="margin:0">Aguardando o próximo número</div>`;
     h+=`</div>`;
     if(dq) h+=`<div class="box" style="border-color:#F09595;background:rgba(226,75,74,0.12)">❌ Bingo inválido: você está fora até alguém ganhar a ${esc(PREMIOS[b.premio])}. Continue marcando sua cartela, você volta no próximo prêmio!</div>`;
     else if(aberta){
-      const ja=st.pedidos.some(p=>p.uid===m.id&&p.rodada===b.rodada&&p.premio===b.premio&&p.janela===b.sorteados.length);
-      h+=ja?`<div class="box">🙋 Seu bingo foi registrado. Aguarde o fim da janela!</div>`:`<button class="bingo-btn" onclick="pedirBingo()">🙋 BINGO! (${esc(PREMIOS[b.premio])})</button>`;
+      const meu=st.pedidos.find(p=>p.uid===m.id&&p.rodada===b.rodada&&p.premio===b.premio&&p.janela===b.sorteados.length);
+      h+=meu?`<div class="box">🙋 ${String(meu.id).startsWith("tmp")?"Enviando seu pedido…":"Seu bingo foi registrado. O organizador vai conferir antes do próximo número."}</div>`:`<button class="bingo-btn" onclick="pedirBingo()">🙋 BINGO! (${esc(PREMIOS[b.premio])})</button>`;
     }
     cartasDe(m.id,b.rodada).forEach(c=>{ h+=`<h3>Cartela ${c.k+1}</h3>`+cartelaHTML(c,"jogo") });
     return h+somBtn+feedHTML(6)+vencedoresHTML();
@@ -479,7 +608,7 @@ function editorHTML(k){
 function feedHTML(lim,big){
   const b=B(), ps=st.pedidos.filter(p=>p.rodada===b.rodada).sort((a,c)=>(c.em||0)-(a.em||0)).slice(0,lim);
   if(!ps.length) return "";
-  return `<h3 style="${big?'font-size:24px':''}">Pedidos de bingo</h3>`+ps.map(p=>`<div class="feed">${p.valido?`✅ <b>${esc(nomeDe(p.uid))}</b> pediu bingo (${esc(PREMIOS[p.premio])}) — válido!`:`❌ <b>${esc(nomeDe(p.uid))}</b> pediu bingo — inválido: ${esc(p.motivo||"")}. Fora até o próximo prêmio.`}</div>`).join("");
+  return `<h3 style="${big?'font-size:24px':''}">Pedidos de bingo</h3>`+ps.map(p=>`<div class="feed">${!p.valido?`❌ <b>${esc(nomeDe(p.uid))}</b> pediu bingo — inválido: ${esc(p.motivo||"")}. Fora até o próximo prêmio.`:p.conferido?`✅ <b>${esc(nomeDe(p.uid))}</b> pediu bingo (${esc(PREMIOS[p.premio])}) — conferido e válido!`:`🙋 <b>${esc(nomeDe(p.uid))}</b> pediu bingo (${esc(PREMIOS[p.premio])}) — conferindo…`}</div>`).join("");
 }
 function vencedoresHTML(big){
   const v=B().vencedores; if(!v.length) return "";
@@ -488,7 +617,7 @@ function vencedoresHTML(big){
 
 /* ---------- TELÃO ---------- */
 function telaoHTML(){
-  const somBtn=`<button onclick="alternarSom()">${st.som?"🔊 Som ligado":"🔇 Som desligado"}</button>`;
+  const somBtn=`<button onclick="alternarSom()">${st.somTelao?"🔊 Som ligado":"🔇 Som desligado"}</button>`;
   if(B().telao==="bingo" && bingoAtivo()) return telaoBingoHTML(somBtn);
   const c=C(), N=st.parts.length, n=st.revs.length;
   let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><span class="tag">Réveillon 2027</span><h1 style="font-size:32px">${esc(c.nome)} 🎆</h1></div><div style="display:flex;gap:8px;align-items:center">${somBtn}${trav()?'<span class="aovivo" style="font-size:16px"><span class="dot"></span>AO VIVO</span>':''}</div></div>`;
@@ -575,15 +704,21 @@ function adminBingoHTML(){
   if(b.fase==="parado"||b.fase==="montagem"||b.fase==="jogo"){
     const auto=b.modoSorteio==="auto";
     h+=`<label class="lb">Sorteio dos números</label><div class="lado" style="margin-top:0"><button class="${!auto?'sel':''}" onclick="setModoSorteio('manual')">✋ Manual</button><button class="${auto?'sel':''}" onclick="setModoSorteio('auto')">🔁 Automático</button></div>`;
-    if(auto) h+=`<label class="lb">Segundos entre um número e outro (mínimo 3)</label><div class="lado" style="margin-top:0"><input class="ed" id="intv" type="number" inputmode="numeric" min="3" max="60" value="${Math.round(intervaloMs()/1000)}" style="flex:2"><button class="prim" onclick="setIntervalo()">Aplicar</button></div><p class="mt" style="margin-top:6px">No automático, deixe esta tela aberta: é ela que sorteia.</p>`;
+    if(auto) h+=`<label class="lb">Segundos entre um número e outro (mínimo 3)</label><div class="lado" style="margin-top:0"><input class="ed" id="intv" type="number" inputmode="numeric" min="3" max="60" value="${Math.round(intervaloMs()/1000)}" style="flex:2"><button class="prim" onclick="setIntervalo()">Aplicar</button></div>`;
   }
+  if(st.banner&&Date.now()<st.bannerAte) h+=`<div class="aviso-ok" role="status">${st.banner}</div>`;
   if(b.fase==="jogo"){
-    const ult=b.sorteados[b.sorteados.length-1], cnt=b.sorteados.length;
-    const pend=st.pedidos.filter(p=>p.rodada===b.rodada&&p.premio===b.premio&&p.janela===cnt&&b.resolvido<cnt);
-    if(ult) h+=`<p class="mt" style="margin-top:12px">Último número: <b style="color:var(--ouro);font-size:22px">${ult}</b></p>`;
-    if(pend.length) h+=`<p class="mt">🙋 ${pend.length} pedido(s) de bingo neste número. ${b.modoSorteio==="auto"?"Serão conferidos no próximo ciclo.":'Toque em "Próximo" para conferir.'}</p>`;
+    const ult=b.sorteados[b.sorteados.length-1], cnt=b.sorteados.length, auto=b.modoSorteio==="auto";
+    const pend=st.pedidos.filter(p=>p.rodada===b.rodada&&p.premio===b.premio&&p.janela===cnt&&b.resolvido<cnt&&p.valido&&!p.conferido);
+    if(ult) h+=`<div class="centro" style="margin-top:12px"><div class="mt" style="margin:0 0 6px">Número da vez</div><div class="bola ${st.bolaNova?'nova':''}" style="width:90px;height:90px;font-size:42px">${ult}</div></div>`;
+    if(pend.length) h+=`<p class="mt">🙋 ${pend.length} pedido(s) de bingo neste número. ${auto?"Serão conferidos no próximo ciclo.":'Toque em "Conferir bingo".'}</p>`;
     if(b.pendente) h+=`<p class="mt">Empate entre ${(b.pendente.candidatos||[]).map(id=>esc(nomeDe(id))).join(", ")}.</p><button class="prim w100" onclick="girarBingo()">🎡 Girar roleta (${esc(PREMIOS[b.premio])})</button>`;
-    else if(b.modoSorteio==="auto") h+=`<div class="box">${cnt?`⏱️ Próximo número em <span class="jan">${segJanela()}</span>s`:`⏱️ O primeiro número sai em <span class="jan">${segJanela()}</span>s`}</div>`;
+    else if(auto){
+      if(souSorteador()) h+=`<div class="alerta">⚠️ <b>Este aparelho é o sorteador.</b> O sorteio automático depende desta tela: não bloqueie o celular nem troque de app. Se a tela sair de foco, o sorteio pausa.</div><div class="box">${cnt?`⏱️ Próximo número em <span class="jan">${segJanela()}</span>s`:`⏱️ O primeiro número sai em <span class="jan">${segJanela()}</span>s`}</div>`;
+      else if(st.pausadoAqui||b.pausado) h+=`<div class="alerta">⏸️ <b>Sorteio automático pausado</b>${st.pausadoAqui?" porque esta tela saiu de foco":""}. Ninguém está sorteando agora.</div><button class="vivo w100" style="min-height:60px" onclick="assumirSorteio(true)">▶️ Continuar o sorteio daqui</button>`;
+      else if(!lockLivre()) h+=`<div class="box">🔁 O sorteio automático está rodando em <b>outro aparelho</b>.</div><button class="w100" onclick="assumirSorteio(true)">Assumir o sorteio neste aparelho</button>`;
+      else h+=`<div class="box">🔁 Iniciando o sorteio automático neste aparelho…</div>`;
+    }
     else h+=`<button class="vivo w100" style="min-height:70px;font-size:22px;margin-top:10px" onclick="avancar('manual')">🎱 ${pend.length?"Conferir bingo":"Próximo número"}</button>`;
   }
   if(b.fase==="fim") h+=b.rodada===1?`<button class="prim w100" onclick="abrirMontagem(2)">🃏 Abrir montagem — Rodada 2 (2 cartelas)</button>`:`<p class="mt">✅ Bingo encerrado.</p>`;
@@ -695,13 +830,18 @@ async function lancar(){
   if(st.revs.some(r=>r.quem===q)){ toast("Essa pessoa já foi lançada"); return }
   if(st.revs.some(r=>r.tirou===t)){ toast("Essa pessoa já foi tirada"); return }
   const ordem=st.revs.reduce((m,r)=>Math.max(m,r.ordem||0),0)+1;
-  await tenta(()=>addDoc(collection(db,"revelacoes"),{quem:q,tirou:t,ordem,em:Date.now()}),"Revelação lançada! 🎆");
+  try{
+    const ref=doc(db,"revelacoes",q);
+    const ok=await runTransaction(db,async tx=>{ const s=await tx.get(ref); if(s.exists()) return false; tx.set(ref,{quem:q,tirou:t,ordem,em:Date.now()}); return true });
+    toast(ok?"Revelação lançada! 🎆":"Essa pessoa já foi lançada");
+  }catch(e){ console.error(e); toast("Não deu certo. Confira a internet e tente de novo.") }
 }
 async function desfazer(){ const u=st.revs[st.revs.length-1]; if(!u) return; await tenta(()=>deleteDoc(doc(db,"revelacoes",u.id)),"Último lançamento desfeito") }
 async function girarPodio(){
   const {pend}=podioResolver(); if(!pend){ toast("Não há empate no pódio"); return }
   if(filaAtiva){ toast("Aguarde a animação terminar"); return }
-  await tenta(()=>addDoc(collection(db,"roletas"),{tipo:"podio",pos:pend.pos,candidatos:pend.candidatos,vencedor:sorteia(pend.candidatos),em:Date.now()}));
+  const cand=[...pend.candidatos].sort(), id=("podio_"+pend.pos+"_"+cand.join("_")).slice(0,64), ref=doc(db,"roletas",id);
+  await tenta(()=>runTransaction(db,async tx=>{ const s=await tx.get(ref); if(s.exists()) return; tx.set(ref,{tipo:"podio",pos:pend.pos,candidatos:pend.candidatos,vencedor:sorteia(pend.candidatos),em:Date.now()}) }));
 }
 async function preencher(){
   if(st.parts.length<2){ toast("Cadastre pelo menos 2 pessoas"); return }
@@ -763,7 +903,7 @@ async function pedirBingo(){
   const janela=b.sorteados.length;
   if(st.pedidos.some(p=>p.uid===m.id&&p.rodada===b.rodada&&p.premio===b.premio&&p.janela===janela)) return;
   const r=validar(m.id,b.rodada,b.premio);
-  const ped={uid:m.id,rodada:b.rodada,premio:b.premio,janela,valido:r.valido,motivo:r.motivo||null,k:r.k??null,linha:r.linha||null,em:Date.now()};
+  const ped={uid:m.id,rodada:b.rodada,premio:b.premio,janela,valido:r.valido,conferido:false,motivo:r.motivo||null,k:r.k??null,linha:r.linha||null,em:Date.now()};
   st.pedidos.push({...ped,id:"tmp"+Date.now()}); render(true);
   await tenta(()=>addDoc(collection(db,"pedidos"),ped), r.valido?"✅ Bingo válido! Aguarde a conferência.":`❌ Bingo inválido: ${r.motivo}`);
 }
@@ -773,70 +913,94 @@ async function abrirMontagem(r){
 async function comecarRodada(){
   const b=B();
   await tenta(async()=>{
-    const bt=writeBatch(db);
+    const bt=writeBatch(db), mapa={};
     st.parts.forEach(p=>{
       for(let k=0;k<nCartelas(b.rodada);k++){
-        const c=cartasDe(p.id,b.rodada).find(x=>x.k===k), n=numsDe(c);
-        if(n.filter(x=>x!=null).length===24) continue;
-        const usados=new Set(n.filter(x=>x!=null)), pool=[]; for(let x=1;x<=90;x++) if(!usados.has(x)) pool.push(x);
-        for(let i=0;i<25;i++){ if(i===CENTRO||n[i]!=null) continue; const j=Math.floor(Math.random()*pool.length); n[i]=pool.splice(j,1)[0] }
-        bt.set(doc(db,"cartelas",cartaId(p.id,b.rodada,k)),{uid:p.id,rodada:b.rodada,k,nums:n,marcados:[]});
+        const id=cartaId(p.id,b.rodada,k), c=cartasDe(p.id,b.rodada).find(x=>x.k===k), n=numsDe(c);
+        if(n.filter(x=>x!=null).length<24){
+          const usados=new Set(n.filter(x=>x!=null)), pool=[]; for(let x=1;x<=90;x++) if(!usados.has(x)) pool.push(x);
+          for(let i=0;i<25;i++){ if(i===CENTRO||n[i]!=null) continue; const j=Math.floor(Math.random()*pool.length); n[i]=pool.splice(j,1)[0] }
+          bt.set(doc(db,"cartelas",id),{uid:p.id,rodada:b.rodada,k,nums:n,marcados:[]});
+        }
+        mapa[id]=n;
       }
     });
-    bt.set(doc(db,"config","bingo"),{fase:"jogo",sorteados:[],ultimo:null,premio:0,resolvido:-1,pendente:null},{merge:true});
+    bt.set(doc(db,"travas","r"+b.rodada),{mapa,em:Date.now()});
+    bt.set(doc(db,"config","bingo"),{fase:"jogo",sorteados:[],ultimo:null,premio:0,resolvido:-1,pendente:null,pausado:false},{merge:true});
     await bt.commit();
     st.marcoAuto=Date.now();
   },`Rodada ${b.rodada} começou!`);
 }
-async function setModoSorteio(m){ st.marcoAuto=Date.now(); await tenta(()=>setDoc(doc(db,"config","bingo"),{modoSorteio:m},{merge:true}),m==="auto"?"Sorteio automático ligado":"Sorteio manual") }
+async function setModoSorteio(m){
+  st.marcoAuto=Date.now();
+  await tenta(async()=>{
+    if(m==="auto") await assumirSorteio(true);
+    await setDoc(doc(db,"config","bingo"),{modoSorteio:m,pausado:false},{merge:true});
+    if(m!=="auto") await soltarSorteio(false);
+  },m==="auto"?"Sorteio automático ligado neste aparelho":"Sorteio manual");
+}
 async function setIntervalo(){
   const v=Math.round(Number(document.getElementById("intv").value));
   if(!v||v<3||v>60){ toast("Escolha entre 3 e 60 segundos"); return }
   await tenta(()=>setDoc(doc(db,"config","bingo"),{intervalo:v},{merge:true}),`Intervalo: ${v} segundos`);
 }
 /* confere os pedidos do número atual; se ninguém bateu, sorteia o próximo */
+/* C7: tudo dentro de transação. Se outro aparelho mexeu antes, esta tentativa não faz nada. */
 async function avancar(origem){
   const b=B();
   if(b.fase!=="jogo"||b.pendente||st.avancando) return;
+  if(origem==="auto"&&!souSorteador()) return;
   if(filaAtiva){ if(origem==="manual") toast("Aguarde a animação terminar"); return }
   const cnt=b.sorteados.length;
   if(origem==="manual" && cnt && Date.now()-st.recebidoEm<MIN_MANUAL){ toast("Espere pelo menos 3 segundos entre os números"); return }
   st.avancando=true;
+  let conf={validos:[],reprovados:[]};
   try{
-    if(cnt && b.resolvido<cnt){
-      const vistos=new Set(), val=[];
-      st.pedidos.filter(p=>p.rodada===b.rodada&&p.premio===b.premio&&p.janela===cnt&&p.valido&&!String(p.id).startsWith("tmp")).sort((a,c)=>(a.em||0)-(c.em||0)).forEach(p=>{ if(!vistos.has(p.uid)){ vistos.add(p.uid); val.push(p) } });
-      if(val.length===1){ await registrarVencedor(val[0],false,cnt); st.marcoAuto=Date.now(); return }
-      if(val.length>1){ await updateDoc(doc(db,"config","bingo"),{resolvido:cnt,pendente:{candidatos:val.map(p=>p.uid),pedidos:val.map(p=>({uid:p.uid,k:p.k,linha:p.linha}))}}); return }
-    }
-    const pool=[]; for(let x=1;x<=90;x++) if(!b.sorteados.includes(x)) pool.push(x);
-    if(!pool.length){ toast("Todos os números já saíram"); return }
-    const n=sorteia(pool);
-    await updateDoc(doc(db,"config","bingo"),{sorteados:[...b.sorteados,n],ultimo:{n,em:Date.now()},resolvido:cnt});
+    const ref=doc(db,"config","bingo");
+    const res=await runTransaction(db,async tx=>{
+      const s=await tx.get(ref), d=limparBingo(s.exists()?s.data():{})||{...BINGO_PADRAO};
+      if(d.fase!=="jogo"||d.pendente||d.rodada!==b.rodada||d.sorteados.length!==cnt) return {nada:true};
+      conf={validos:[],reprovados:[]};
+      if(cnt && d.resolvido<cnt){
+        conf=conferirPedidos(d,cnt);
+        if(conf.validos.length===1){ tx.update(ref,patchVencedor(d,conf.validos[0],false,cnt)); return {venceu:true} }
+        if(conf.validos.length>1){ tx.update(ref,{resolvido:cnt,pendente:{candidatos:conf.validos.map(p=>p.uid),pedidos:conf.validos.map(p=>({uid:p.uid,k:p.k,linha:p.linha}))}}); return {empate:true} }
+      }
+      const pool=[]; for(let x=1;x<=90;x++) if(!d.sorteados.includes(x)) pool.push(x);
+      if(!pool.length) return {acabou:true};
+      const n=sorteia(pool);
+      tx.update(ref,{sorteados:[...d.sorteados,n],ultimo:{n,em:Date.now()},resolvido:cnt,pausado:false});
+      return {n};
+    });
+    if(res.nada||res.acabou){ if(res.acabou) toast("Todos os números já saíram") }
+    else await marcarConferidos(conf.validos,conf.reprovados);
     st.marcoAuto=Date.now();
-  }catch(e){ console.error(e); toast("Não deu certo. Confira a internet e tente de novo.") }
+  }catch(e){ console.error(e); if(origem==="manual") toast("Não deu certo. Confira a internet e tente de novo.") }
   finally{ st.avancando=false }
 }
 function autoTick(){
   if(rota()!=="admin"||!st.admin) return;
   const b=B();
-  if(b.modoSorteio!=="auto"||b.fase!=="jogo"||b.pendente||filaAtiva||st.avancando) return;
+  if(b.modoSorteio!=="auto"||b.fase!=="jogo") return;
+  if(document.visibilityState!=="visible") return;
+  /* outro painel visível assume se o sorteador sumiu; o aparelho que saiu de foco só volta com "Continuar daqui" */
+  if(!souSorteador()){ if(!st.pausadoAqui&&lockLivre()) assumirSorteio(false); return }
+  if(b.pendente||filaAtiva||st.avancando) return;
   if(Date.now()-st.marcoAuto>=intervaloMs()) avancar("auto");
-}
-function registrarVencedor(p,viaRoleta,cnt){
-  const b=B();
-  const v={rodada:b.rodada,premio:b.premio,uid:p.uid,k:p.k,linha:p.linha,em:Date.now(),viaRoleta:!!viaRoleta};
-  const novoPremio=b.premio+1;
-  return updateDoc(doc(db,"config","bingo"),{vencedores:[...b.vencedores,v],premio:Math.min(novoPremio,2),fase:novoPremio>2?"fim":"jogo",pendente:null,resolvido:cnt});
 }
 async function girarBingo(){
   const b=B(); if(!b.pendente) return;
   if(filaAtiva){ toast("Aguarde a animação terminar"); return }
-  const cands=b.pendente.candidatos||[], venc=sorteia(cands), ped=(b.pendente.pedidos||[]).find(p=>p.uid===venc)||{uid:venc,k:0,linha:null};
-  await tenta(async()=>{
-    await addDoc(collection(db,"roletas"),{tipo:"bingo",rodada:b.rodada,premio:b.premio,candidatos:cands,vencedor:venc,em:Date.now()});
-    await registrarVencedor(ped,true,b.sorteados.length);
-  });
+  try{
+    const ref=doc(db,"config","bingo"), rref=doc(collection(db,"roletas"));
+    await runTransaction(db,async tx=>{
+      const s=await tx.get(ref), d=limparBingo(s.exists()?s.data():{});
+      if(!d||!d.pendente) return;
+      const cands=d.pendente.candidatos, venc=sorteia(cands), ped=d.pendente.pedidos.find(p=>p.uid===venc)||{uid:venc,k:0,linha:""};
+      tx.set(rref,{tipo:"bingo",rodada:d.rodada,premio:d.premio,candidatos:cands,vencedor:venc,em:Date.now()});
+      tx.update(ref,patchVencedor(d,ped,true,d.sorteados.length));
+    });
+  }catch(e){ console.error(e); toast("Não deu certo. Confira a internet e tente de novo.") }
 }
 async function zerarBingo(){
   if(!st.confirmZerarBingo){ st.confirmZerarBingo=true; render(true); return }
@@ -846,20 +1010,22 @@ async function zerarBingo(){
     st.cartelas.forEach(c=>bt.delete(doc(db,"cartelas",c.id)));
     st.pedidos.forEach(p=>{ if(!String(p.id).startsWith("tmp")) bt.delete(doc(db,"pedidos",p.id)) });
     st.roletas.filter(r=>r.tipo==="bingo").forEach(r=>bt.delete(doc(db,"roletas",r.id)));
+    Object.keys(st.travas).forEach(k=>bt.delete(doc(db,"travas",k)));
+    bt.set(doc(db,"config","sorteador"),{sid:null,em:Date.now()});
     bt.set(doc(db,"config","bingo"),{...BINGO_PADRAO,telao:"amigo"});
     await bt.commit();
   },"Bingo zerado");
 }
 
-Object.assign(window,{instalarApp,st,go,render,entrar,tecla,sair,trocarFoto,abrirFoto,salvarFoto,marca,ant,prox,abrirPodio,verPalpites,criarAdmin,entrarAdmin,sairAdmin,salvarCfg,setModo,setTelao,renomear,adicionar,regPin,tirarFoto,copiar,remover,lancar,desfazer,girarPodio,preencher,zerar,trocaAba,alternarSom,editarCel,definirNum,aleatoria,limparCartela,marcarNum,pedirBingo,abrirMontagem,comecarRodada,avancar,setModoSorteio,setIntervalo,girarBingo,zerarBingo});
+Object.assign(window,{assumirSorteio,alternarVibrar,instalarApp,st,go,render,entrar,tecla,sair,trocarFoto,abrirFoto,salvarFoto,marca,ant,prox,abrirPodio,verPalpites,criarAdmin,entrarAdmin,sairAdmin,salvarCfg,setModo,setTelao,renomear,adicionar,regPin,tirarFoto,copiar,remover,lancar,desfazer,girarPodio,preencher,zerar,trocaAba,alternarSom,editarCel,definirNum,aleatoria,limparCartela,marcarNum,pedirBingo,abrirMontagem,comecarRodada,avancar,setModoSorteio,setIntervalo,girarBingo,zerarBingo});
 
 /* ---------- TEMPO REAL ---------- */
 function falha(e){ console.error(e); st.erro=(e&&e.code==="permission-denied")?"O banco recusou o acesso. Confira as regras do Firestore.":"Confira sua internet e tente de novo."; render(true) }
-onSnapshot(doc(db,"config","main"),s=>{ st.cfg=s.exists()?s.data():null; st.ok.cfg=true; render(false) },falha);
-onSnapshot(query(collection(db,"participantes"),orderBy("criadoEm")),s=>{ st.parts=s.docs.map(d=>({id:d.id,...d.data()})); st.ok.parts=true; render(false) },falha);
-onSnapshot(collection(db,"palpites"),s=>{ const p={}; s.docs.forEach(d=>p[d.id]=d.data().m||{}); st.palp=p; st.ok.palp=true; render(false) },falha);
+onSnapshot(doc(db,"config","main"),s=>{ st.cfg=s.exists()?limparCfg(s.data()):null; st.ok.cfg=true; render(false) },falha);
+onSnapshot(query(collection(db,"participantes"),orderBy("criadoEm")),s=>{ st.parts=s.docs.filter(d=>ID_OK.test(d.id)).map(d=>limparPart(d.id,d.data())); st.ok.parts=true; render(false) },falha);
+onSnapshot(collection(db,"palpites"),s=>{ const p={}; s.docs.forEach(d=>{ if(ID_OK.test(d.id)) p[d.id]=limparPalp(d.data()) }); st.palp=p; st.ok.palp=true; render(false) },falha);
 onSnapshot(query(collection(db,"revelacoes"),orderBy("ordem")),s=>{
-  st.revs=s.docs.map(d=>({id:d.id,...d.data()})); st.ok.revs=true;
+  st.revs=s.docs.map(d=>limparRev(d.id,d.data())).filter(Boolean); st.ok.revs=true;
   const n=st.revs.length;
   if(st.shown<0){ st.shown=n; st.fase="mostrado" }
   else if(n>st.shown){
@@ -873,35 +1039,50 @@ onSnapshot(query(collection(db,"revelacoes"),orderBy("ordem")),s=>{
   render(false);
 },falha);
 onSnapshot(doc(db,"config","bingo"),s=>{
-  st.bingo=s.exists()?s.data():null; const b=B(), cnt=b.sorteados.length, nv=b.vencedores.length;
+  st.bingo=s.exists()?limparBingo(s.data()):null; const b=B(), cnt=b.sorteados.length, nv=b.vencedores.length;
   if(!st.ok.bingo){
     st.ok.bingo=true; st.vistoSort=cnt; st.vistoVenc=nv;
     st.recebidoEm=Date.now(); st.marcoAuto=Date.now();
   } else {
-    if(cnt>st.vistoSort && b.fase==="jogo"){ const n=b.sorteados[cnt-1]; st.recebidoEm=Date.now(); st.marcoAuto=Date.now(); ovNumero(n) }
+    if(cnt>st.vistoSort && b.fase==="jogo"){ const n=b.sorteados[cnt-1]; st.recebidoEm=Date.now(); st.marcoAuto=Date.now(); avisoNumero(n) }
     st.vistoSort=cnt;
-    if(nv>st.vistoVenc){ b.vencedores.slice(st.vistoVenc).forEach(v=>{ if(!v.viaRoleta) ovVencedor(v) }) }
+    if(nv>st.vistoVenc){ b.vencedores.slice(st.vistoVenc).forEach(v=>{ if(!v.viaRoleta){ avisoVencedor(v); st.marcoAuto=Math.max(st.marcoAuto,Date.now()+DUR_VENC) } }) }
     st.vistoVenc=nv;
   }
   if(b.fase!=="montagem") st.edit=null;
   render(false);
 },falha);
-onSnapshot(collection(db,"cartelas"),s=>{ st.cartelas=s.docs.map(d=>({id:d.id,...d.data()})); st.ok.cartelas=true; if(!st.edit) render(false) },falha);
-onSnapshot(collection(db,"pedidos"),s=>{ st.pedidos=s.docs.map(d=>({id:d.id,...d.data()})); st.ok.pedidos=true; render(false) },falha);
+onSnapshot(collection(db,"cartelas"),s=>{ st.cartelas=s.docs.map(d=>limparCartelaDoc(d.id,d.data())).filter(Boolean); st.ok.cartelas=true; if(!st.edit) render(false) },falha);
+onSnapshot(collection(db,"pedidos"),s=>{ st.pedidos=s.docs.map(d=>limparPedido(d.id,d.data())).filter(Boolean); st.ok.pedidos=true; render(false) },falha);
+onSnapshot(collection(db,"travas"),s=>{ const t={}; s.docs.forEach(d=>{ if(/^r\d{1,3}$/.test(d.id)) t[d.id]=limparTrava(d.data()) }); st.travas=t; st.ok.travas=true; render(false) },falha);
+let ouvindoLock=false;
+function ouvirLock(){
+  if(ouvindoLock||rota()!=="admin"||!st.admin) return; ouvindoLock=true;
+  onSnapshot(doc(db,"config","sorteador"),s=>{ const d=s.exists()?s.data():null; const antes=st.lock&&st.lock.sid; st.lock=d&&typeof d.sid==="string"?{sid:d.sid}:null; st.lockVistoEm=Date.now(); if(antes!==(st.lock&&st.lock.sid)) render(false) },e=>console.error(e));
+}
 onSnapshot(collection(db,"roletas"),s=>{
-  const lista=s.docs.map(d=>({id:d.id,...d.data()}));
+  const lista=s.docs.map(d=>limparRoleta(d.id,d.data())).filter(Boolean);
   if(st.vistasRoletas===null){ st.vistasRoletas=new Set(lista.map(r=>r.id)) }
   else lista.filter(r=>!st.vistasRoletas.has(r.id)).sort((a,b)=>(a.em||0)-(b.em||0)).forEach(r=>{ st.vistasRoletas.add(r.id); ovRoleta(r) });
   st.roletas=lista; st.ok.roletas=true; render(false);
 },falha);
 document.addEventListener("focusout",()=>{ if(st.pendente){ st.pendente=false; setTimeout(()=>{ const ae=document.activeElement; if(!(ae&&app.contains(ae)&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) render(true); else st.pendente=true },50) } });
-addEventListener("hashchange",()=>{ st.err=""; st.verId=null; render(true); window.scrollTo(0,0) });
-let janelaEstava=false;
+addEventListener("hashchange",()=>{ st.err=""; st.verId=null; ouvirLock(); render(true); window.scrollTo(0,0) });
+/* C8: se a tela do sorteador sair de foco, o automático pausa de forma explícita */
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){ if(souSorteador()&&B().modoSorteio==="auto"&&B().fase==="jogo"){ st.pausadoAqui=true; soltarSorteio(true) } }
+  else { st.lockVistoEm=Math.max(st.lockVistoEm,Date.now()-LOCK_VELHO+3000); render(false) }
+});
+let janelaEstava=false, sorteadorAntes=false, ultimoBat=0;
 setInterval(()=>{
+  ouvirLock();
   document.querySelectorAll(".cdv").forEach(e=>e.textContent=cdTxt());
   document.querySelectorAll(".jan").forEach(e=>e.textContent=segJanela());
   const t=trav(); if(st.travAnt!==null && t!==st.travAnt) render(false); st.travAnt=t;
   const ab=janelaAberta(); if(ab!==janelaEstava){ janelaEstava=ab; if(!st.edit) render(false) }
+  const sou=souSorteador(); if(sou!==sorteadorAntes){ sorteadorAntes=sou; render(false) }
+  if(sou&&B().modoSorteio==="auto"&&Date.now()-ultimoBat>5000){ ultimoBat=Date.now(); batimento() }
+  telaAcesa(precisaTelaAcesa());
   autoTick();
 },500);
 
@@ -909,10 +1090,19 @@ setInterval(()=>{
 const cv=document.getElementById("fx"), cx=cv.getContext("2d"); let parts=[];
 function rs(){ const d=window.devicePixelRatio||1; cv.width=innerWidth*d; cv.height=innerHeight*d; cx.setTransform(d,0,0,d,0,0) } rs(); addEventListener("resize",rs);
 const FC=["#E8C15A","#F0997B","#85B7EB","#ED93B1","#5DCAA5","#ffffff","#FAC775"];
-function burst(x,y,c){ for(let i=0;i<55;i++){ const a=Math.random()*Math.PI*2,v=1+Math.random()*3.6; parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:55+Math.random()*35,c}) } }
-function boom(n){ n=n||3; for(let i=0;i<n;i++) setTimeout(()=>burst(innerWidth*(0.12+Math.random()*0.76),innerHeight*(0.1+Math.random()*0.35),FC[Math.floor(Math.random()*FC.length)]),i*260) }
-function loop(){ cx.clearRect(0,0,innerWidth,innerHeight); parts=parts.filter(p=>p.l>0); for(const p of parts){ p.x+=p.vx; p.y+=p.vy; p.vy+=0.04; p.vx*=0.985; p.vy*=0.985; p.l--; cx.globalAlpha=Math.min(1,p.l/40); cx.fillStyle=p.c; cx.beginPath(); cx.arc(p.x,p.y,2.2,0,7); cx.fill() } cx.globalAlpha=1; requestAnimationFrame(loop) } loop();
-setInterval(()=>{ if(!document.hidden && Math.random()<0.5) boom(1) },2600);
+/* P3: os fogos só desenham enquanto há partículas, só em comemoração, e param com o app em segundo plano */
+const reduzMov=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+let fxLigado=false;
+function burst(x,y,c){ for(let i=0;i<55;i++){ const a=Math.random()*Math.PI*2,v=1+Math.random()*3.6; parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:55+Math.random()*35,c}) } if(!fxLigado){ fxLigado=true; requestAnimationFrame(loop) } }
+function boom(n){ if(reduzMov||document.hidden) return; n=n||3; for(let i=0;i<n;i++) setTimeout(()=>{ if(!document.hidden) burst(innerWidth*(0.12+Math.random()*0.76),innerHeight*(0.1+Math.random()*0.35),FC[Math.floor(Math.random()*FC.length)]) },i*260) }
+function loop(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  if(document.hidden){ parts=[] }
+  parts=parts.filter(p=>p.l>0);
+  for(const p of parts){ p.x+=p.vx; p.y+=p.vy; p.vy+=0.04; p.vx*=0.985; p.vy*=0.985; p.l--; cx.globalAlpha=Math.min(1,p.l/40); cx.fillStyle=p.c; cx.beginPath(); cx.arc(p.x,p.y,2.2,0,7); cx.fill() }
+  cx.globalAlpha=1;
+  if(parts.length) requestAnimationFrame(loop); else { fxLigado=false; cx.clearRect(0,0,innerWidth,innerHeight) }
+}
 </script>
 </body>
 </html>
