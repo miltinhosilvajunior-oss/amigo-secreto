@@ -209,6 +209,20 @@ body.tvmode{overflow:hidden}
 .tv .t-s{font-size:28px;color:var(--sub)}
 .tv .chip{font-size:22px;padding:8px 18px}
 .tv .tball{width:330px;height:330px;font-size:170px}
+.globo{height:660px;align-self:center}.globocv{width:980px;height:660px;display:block}
+.minig{display:grid;grid-template-columns:repeat(5,26px);gap:5px;margin-top:16px}.minig i{width:26px;height:26px;border-radius:6px;background:var(--s2)}.minig i.on{background:var(--gold)}
+.cel.alvo:not(.mk){border:2px solid var(--gold)}
+.g2>.card{min-width:0}
+.feitos{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:12px 6px}.feitos>div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:650;text-align:center}.feitos .nao{opacity:.42}.fw{position:relative;display:inline-flex}.fw i{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--green);color:#062515;display:flex;align-items:center;justify-content:center}
+.dica{display:inline-block;background:var(--goldbg);border-radius:14px;padding:9px 14px;font-size:15px}
+.pares{display:grid;gap:8px}.par{display:grid;grid-template-columns:1fr 46px 1fr 20px;align-items:center;gap:4px;width:100%;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:10px 12px}.par.falta{border:1.5px dashed var(--gold)}.pp{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:15px;min-width:0;text-align:center}.seta2{display:flex;flex-direction:column;align-items:center;color:var(--sub);font-size:20px;line-height:1}.seta2 small{font-size:12px;margin-bottom:3px}.pe{color:var(--mut)}
+.dests{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.dests .small b{color:var(--txt)}
+.gal{padding:14px 0;border-bottom:1px solid var(--line)}.gal:last-child{border:0}.bar{display:grid;grid-template-columns:96px 1fr 22px;gap:8px;align-items:center;font-size:13px;color:var(--sub);margin-top:7px}.bar i{height:10px;border-radius:9px;background:var(--s2);overflow:hidden}.bar u{display:block;height:100%;background:var(--mut);border-radius:9px}.bar.ok{color:var(--green)}.bar.ok u{background:var(--green)}
+.etp{display:flex;align-items:center;margin-top:12px;gap:6px}.etp>button,.etp>span{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--mut);min-height:40px}.etp>button{padding:0 10px 0 7px;border-radius:99px;border:1px solid var(--line2);background:var(--s2);color:var(--txt)}.etp b{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--s2);font-size:12px}.etp .done b{background:var(--greenbg);color:var(--green)}.etp .now{color:var(--txt)}.etp .now b{background:var(--gold);color:#1a1405}.etp .lig{flex:1;height:2px;background:var(--line2);min-width:6px;max-width:60px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duo>div>.card{height:100%}@media(max-width:1000px){.duo{grid-template-columns:1fr}}
+@media(max-width:820px){.adm .side{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:6px;overflow:visible}.adm.live .side{display:none}.adm .side button{flex-direction:column;gap:3px;font-size:11.5px;padding:7px 2px;justify-content:center;text-align:center;line-height:1.15;white-space:normal}.adm .side .xl{display:none}.adm{grid-template-rows:auto 1fr}}
+@media(max-width:480px){.etp{gap:3px}.etp>button,.etp>span{font-size:13px;gap:5px}.etp>button{padding:0 8px 0 5px}.etp b{width:20px;height:20px}.etp .lig{min-width:2px}.main{min-width:0}}
+#ens{position:fixed;left:0;right:0;top:0;height:38px;z-index:60;background:var(--gold);color:#1a1405;display:flex;align-items:center;justify-content:center;gap:14px;font-size:14px}#ens button{background:#1a1405;color:var(--gold);border-radius:9px;padding:5px 12px;font-weight:700}body.ens{padding-top:38px}body.ens .side{top:38px}body.tvmode #ens{left:50%;right:auto;transform:translateX(-50%);top:auto;bottom:10px;border-radius:12px;padding:0 14px;height:34px}body.tvmode #ens button{display:none}body.ens.tvmode{padding-top:0}
 .tv .rk{display:flex;align-items:center;gap:16px;font-size:30px;font-weight:700;padding:10px 0;border-bottom:1px solid var(--line)}
 .tv .stage{background:transparent;border:0}
 .tv-tools{position:fixed;top:10px;right:10px;z-index:40;display:flex;gap:8px;opacity:.25;transition:opacity .2s}
@@ -222,7 +236,7 @@ body.tvmode{overflow:hidden}
 <div id="ov" role="dialog" aria-modal="true" aria-live="assertive"></div>
 <div id="toasts" aria-live="polite"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
-<div id="versao" aria-hidden="true">versão 2.3</div>
+<div id="versao" aria-hidden="true">versão 2.5</div>
 <input type="file" id="inCam" accept="image/*" capture="user" hidden>
 <input type="file" id="inGal" accept="image/*" hidden>
 <script>
@@ -231,7 +245,7 @@ setTimeout(function(){ if(!window.__ok){ var s=document.getElementById('stage');
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, onSnapshot, setDoc, updateDoc, addDoc, deleteDoc, writeBatch, query, orderBy, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc as fsDoc, collection as fsCol, getDocs, onSnapshot, setDoc, updateDoc, addDoc, deleteDoc, writeBatch, query, orderBy, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCIiJX6kcfzmB8tirlNHyS2VKns0ZBT9Mo",
@@ -241,6 +255,11 @@ const firebaseConfig = {
   messagingSenderId: "504424665494",
   appId: "1:504424665494:web:371da1da4fb0f633f28db7"
 };
+/* v2.5 ENSAIO: com ?ensaio no endereço, tudo é lido e gravado em coleções "ens_". Os dados de verdade não são tocados. */
+const ENSAIO = new URLSearchParams(location.search).has("ensaio");
+const PRE = ENSAIO?"ens_":"";
+const doc=(a,c,...r)=>c===undefined?fsDoc(a):fsDoc(a,PRE+c,...r), collection=(d,c)=>fsCol(d,PRE+c);
+function irEnsaio(on,rota){ location.href=location.pathname+(on?"?ensaio":"")+(rota||"#/admin") }
 const fbApp = initializeApp(firebaseConfig);
 /* C11: cache local — o que a pessoa faz sem internet fica guardado no aparelho e sobe quando a conexão volta */
 let db;
@@ -249,19 +268,26 @@ catch(e){ db = getFirestore(fbApp) }
 window.__ok = true;
 
 /* ================= CONSTANTES ================= */
-const VERSAO = "2.3";
+const VERSAO = "2.5";
 const PRAZO_PADRAO = new Date("2027-01-01T00:30:00-03:00").getTime();
 const CORES = ["#F2C65A","#5DCAA5","#ED93B1","#85B7EB","#F0997B","#AFA9EC","#97C459","#FAC775","#7FD1E0","#F4A3C0","#C3B1FF","#FFB86B"];
 const PREMIOS = [{n:"1ª linha",p:"🍫 Bombom"},{n:"2ª linha",p:"🍫 Bombom"},{n:"Cartela cheia",p:"🏆 Prêmio principal"}];
 const REGRAS = ["Uma linha completa, deitada ou em pé (a ⭐ vale).","Duas linhas completas na mesma cartela (a linha do 1º prêmio conta).","Todos os números de uma cartela marcados."];
+/* v2.4: rodada extra pode valer só um desenho (X ou moldura) */
+const FORMATOS = {normal:{l:"Linhas + cheia"}, x:{l:"X", n:"Fechar o X", r:"As duas diagonais completas, formando um X (a ⭐ vale).", idx:[0,4,6,8,12,16,18,20,24], falta:"o X ainda não estava todo marcado"}, moldura:{l:"Moldura", n:"Fechar a moldura", r:"Toda a volta da cartela completa (as 16 casas da borda).", idx:[0,1,2,3,4,5,9,10,14,15,19,20,21,22,23,24], falta:"a moldura ainda não estava toda marcada"}};
+const fmt=f=>f&&f!=="normal"&&FORMATOS[f]||null;
+const prem=(i,f)=>fmt(f)?{n:FORMATOS[f].n,p:PREMIOS[2].p}:PREMIOS[i];
+const regra=(i,f)=>fmt(f)?FORMATOS[f].r:REGRAS[i];
+const premioIni=f=>fmt(f)?2:0;
 const CENTRO = 12, MIN_MANUAL = 3000;
 const LINHAS = [];
 for(let r=0;r<5;r++) LINHAS.push({key:"H"+(r+1), idx:[0,1,2,3,4].map(c=>r*5+c)});
 for(let c=0;c<5;c++) LINHAS.push({key:"V"+(c+1), idx:[0,1,2,3,4].map(r=>r*5+c)});
 const INTERVALOS = [3,4,5,6,7,8,10,12,15,20,25,30];
-const CENAS = [["auto","Automático (segue o evento)"],["espera","Tela de espera"],["revelacao","Revelação"],["podio","Pódio"],["bingo","Bingo"],["fim","Agradecimento"]];
-const BINGO_PADRAO = {rodada:0, fase:"parado", sorteados:[], ultimo:null, premio:0, vencedores:[], resolvido:-1, pendente:null, modoSorteio:"manual", intervalo:7, pausado:false, nc:null, cena:"auto"};
+const CENAS = [["auto","Automático (segue o evento)"],["espera","Tela de espera"],["revelacao","Revelação"],["podio","Pódio"],["destaques","Destaques da noite"],["bingo","Bingo"],["fim","Agradecimento"]];
+const BINGO_PADRAO = {rodada:0, fase:"parado", sorteados:[], ultimo:null, premio:0, vencedores:[], resolvido:-1, pendente:null, modoSorteio:"manual", intervalo:7, pausado:false, nc:null, cena:"auto", formato:"normal", voltaPara:null};
 const DUR_NUM_TELAO = 3000, DUR_VENC = 4200, DUR_ROLETA = 8200, LOCK_VELHO = 20000;
+const reduzMov=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SID = Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 
 /* ================= LIMPEZA DO QUE VEM DO BANCO (C5) ================= */
@@ -274,18 +300,18 @@ const finito=(x,pad)=>{ const n=Number(x); return Number.isFinite(n)?n:pad };
 const txt=(x,max)=>x==null?"":String(x).slice(0,max);
 const umDe=(x,lista,pad)=>lista.includes(x)?x:pad;
 function listaNums(a){ const s=new Set(), out=[]; (Array.isArray(a)?a:[]).forEach(x=>{ const n=numOk(x); if(n!=null&&!s.has(n)){ s.add(n); out.push(n) } }); return out }
-function limparCfg(d){ if(!d) return null; return {nome:txt(d.nome,60), prazo:finito(d.prazo,PRAZO_PADRAO), modo:umDe(d.modo,["auto","fechado","aberto"],"auto"), adminHash:typeof d.adminHash==="string"?d.adminHash.slice(0,128):null} }
-function limparPart(id,d){ return {id, nome:txt(d.nome,40)||"?", pin:txt(d.pin,8).replace(/\D/g,"").slice(0,4), foto:(typeof d.foto==="string"&&d.foto.length<400000&&FOTO_OK.test(d.foto))?d.foto:null, concluidoEm:d.concluidoEm==null?null:finito(d.concluidoEm,null), criadoEm:finito(d.criadoEm,0)} }
+function limparCfg(d){ if(!d) return null; return {nome:txt(d.nome,60), prazo:finito(d.prazo,PRAZO_PADRAO), modo:umDe(d.modo,["auto","fechado","aberto"],"auto"), adminHash:typeof d.adminHash==="string"?d.adminHash.slice(0,128):null, dicas:d.dicas!==false} }
+function limparPart(id,d){ return {id, nome:txt(d.nome,40)||"?", pin:txt(d.pin,8).replace(/\D/g,"").slice(0,4), foto:(typeof d.foto==="string"&&d.foto.length<400000&&FOTO_OK.test(d.foto))?d.foto:null, concluidoEm:d.concluidoEm==null?null:finito(d.concluidoEm,null), criadoEm:finito(d.criadoEm,0), dica:txt(d.dica,80).trim()} }
 function limparPalp(d){ const m={}, o=(d&&typeof d.m==="object"&&d.m)||{}; for(const [a,x] of Object.entries(o)) if(idOk(a)&&idOk(x)) m[a]=x; return m }
-function limparRev(id,d){ return idOk(d.quem)&&idOk(d.tirou)?{id, quem:d.quem, tirou:d.tirou, ordem:finito(d.ordem,0), em:finito(d.em,0)}:null }
-function limparVenc(v){ if(!v||!idOk(v.uid)) return null; return {rodada:intOk(v.rodada,1,999,1), premio:intOk(v.premio,0,2,0), uid:v.uid, k:intOk(v.k,0,1,0), linha:txt(v.linha,20), em:finito(v.em,0), viaRoleta:!!v.viaRoleta} }
+function limparRev(id,d){ return idOk(d.quem)&&idOk(d.tirou)?{id, quem:d.quem, tirou:d.tirou, disse:d.disse===true, ordem:finito(d.ordem,0), em:finito(d.em,0)}:null }
+function limparVenc(v){ if(!v||!idOk(v.uid)) return null; return {formato:umDe(v.formato,Object.keys(FORMATOS),"normal"), rodada:intOk(v.rodada,1,999,1), premio:intOk(v.premio,0,2,0), uid:v.uid, k:intOk(v.k,0,1,0), linha:txt(v.linha,20), em:finito(v.em,0), viaRoleta:!!v.viaRoleta} }
 function limparBingo(d){
   if(!d) return null;
   const pend=d.pendente&&Array.isArray(d.pendente.candidatos)?{candidatos:d.pendente.candidatos.filter(idOk), pedidos:(Array.isArray(d.pendente.pedidos)?d.pendente.pedidos:[]).filter(p=>p&&idOk(p.uid)).map(p=>({uid:p.uid,k:intOk(p.k,0,1,0),linha:txt(p.linha,20)}))}:null;
   return {rodada:intOk(d.rodada,0,999,0), fase:umDe(d.fase,["parado","montagem","jogo","fim"],"parado"), sorteados:listaNums(d.sorteados), ultimo:d.ultimo&&numOk(d.ultimo.n)!=null?{n:numOk(d.ultimo.n),em:finito(d.ultimo.em,0)}:null,
     premio:intOk(d.premio,0,2,0), vencedores:(Array.isArray(d.vencedores)?d.vencedores:[]).map(limparVenc).filter(Boolean), resolvido:intOk(d.resolvido,-1,90,-1),
     pendente:pend&&pend.candidatos.length?pend:null, modoSorteio:umDe(d.modoSorteio,["manual","auto"],"manual"), intervalo:intOk(d.intervalo,3,30,7), pausado:!!d.pausado,
-    nc:intOk(d.nc,1,2,null), cena:umDe(d.cena,CENAS.map(c=>c[0]),"auto")};
+    nc:intOk(d.nc,1,2,null), cena:umDe(d.cena,CENAS.map(c=>c[0]),"auto"), formato:umDe(d.formato,Object.keys(FORMATOS),"normal"), voltaPara:umDe(d.voltaPara,["montagem","jogo"],null)};
 }
 function limparCartelaDoc(id,d){
   if(!idOk(d.uid)) return null;
@@ -297,10 +323,11 @@ function limparRoleta(id,d){ const c=(Array.isArray(d.candidatos)?d.candidatos:[
 function limparTrava(d){ const m={}, o=(d&&typeof d.mapa==="object"&&d.mapa)||{}; for(const [id,nums] of Object.entries(o)){ if(!ID_OK.test(id)) continue; const n=(Array.isArray(nums)?nums:[]).slice(0,25).map(numOk); while(n.length<25) n.push(null); n[CENTRO]=null; m[id]=n } return m }
 
 /* ================= ESTADO ================= */
+const chaveLS=k=>ENSAIO&&k==="as_user"?"ens_user":k;
 const LS = {
-  get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
-  set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} },
-  del(k){ try{ localStorage.removeItem(k) }catch(e){} }
+  get(k){ try{ return localStorage.getItem(chaveLS(k)) }catch(e){ return null } },
+  set(k,v){ try{ localStorage.setItem(chaveLS(k),v) }catch(e){} },
+  del(k){ try{ localStorage.removeItem(chaveLS(k)) }catch(e){} }
 };
 const st = {
   cfg:null, parts:[], palp:{}, palpPend:{}, revs:[], bingo:null, cartelas:[], pedidos:[], roletas:[], travas:{}, lock:null, lockVistoEm:0,
@@ -321,7 +348,7 @@ const st = {
 const $=(s,r=document)=>r.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const z2=n=>String(n).padStart(2,"0");
-function C(){ const c=st.cfg||{}; return { nome:c.nome||"Amigo Secreto da Virada", prazo:c.prazo||PRAZO_PADRAO, modo:c.modo||"auto", adminHash:c.adminHash||null } }
+function C(){ const c=st.cfg||{}; return { nome:c.nome||"Amigo Secreto da Virada", prazo:c.prazo||PRAZO_PADRAO, modo:c.modo||"auto", adminHash:c.adminHash||null, dicas:c.dicas!==false } }
 function B(){ return {...BINGO_PADRAO, ...(st.bingo||{})} }
 function trav(){ const c=C(); if(c.modo==="fechado") return true; if(c.modo==="aberto") return false; return Date.now()>=c.prazo }
 function prazoTxt(){ return new Date(C().prazo).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) }
@@ -369,7 +396,7 @@ function closeSheet(){ $("#sheet").classList.remove("open"); sheetOkFn=null; if(
 function fecharSheetSilencioso(){ $("#sheet").classList.remove("open"); sheetOkFn=null }
 function sheetOk(){ const f=sheetOkFn; fecharSheetSilencioso(); if(f) f() }
 function confirmar({t,d,ok,fn,perigo}){ openSheet(`<h2 class="h2">${t}</h2><p class="sub mt8">${d}</p><div class="row mt24"><button class="btn grow" onclick="closeSheet()">Cancelar</button><button class="btn grow ${perigo?"danger":"pri"}" onclick="sheetOk()">${ok}</button></div>`); sheetOkFn=fn }
-function linkApp(){ return location.href.split("#")[0] }
+function linkApp(){ return location.href.split("#")[0].split("?")[0]+(ENSAIO?"?ensaio":"") }
 function msgConvite(p){ return `Oi, ${p.nome}! 🎆 ${C().nome}: entra em ${linkApp()} , toca no seu nome, usa o PIN ${p.pin}, coloca sua foto e dá seus palpites até ${prazoTxt()}.` }
 function fmtLocal(ms){ const d=new Date(ms); return `${d.getFullYear()}-${z2(d.getMonth()+1)}-${z2(d.getDate())}T${z2(d.getHours())}:${z2(d.getMinutes())}` }
 function novoPin(){ let p; do{ p=String(Math.floor(1000+Math.random()*9000)) }while(st.parts.some(x=>x.pin===p)); return p }
@@ -391,7 +418,7 @@ function completo(u){ const r=respostasValidas(u), v=Object.values(r); return st
 const nCompletos=()=>st.parts.filter(p=>completo(p.id)).length;
 function revelados(){ const n=st.revs.length; return st.fase==="suspense"?Math.max(0,n-1):n }
 function tudoRevelado(){ return st.parts.length>0&&st.revs.length>=st.parts.length&&st.fase==="mostrado" }
-function pts(u,k){ let n=0; st.revs.slice(0,k).forEach(r=>{ if(r.quem!==u&&palpDe(u)[r.quem]===r.tirou) n++ }); return n }
+function pts(u,k){ let n=0; st.revs.slice(0,k).forEach(r=>{ if(r.quem===u?r.disse:palpDe(u)[r.quem]===r.tirou) n++ }); return n }
 function rankingParcial(k){
   const l=st.parts.map(p=>({id:p.id,n:pts(p.id,k)})).sort((a,b)=>b.n-a.n||String(nomeDe(a.id)).localeCompare(String(nomeDe(b.id))));
   l.forEach((x,i)=>{ x.pos=(i===0||x.n!==l[i-1].n)?i+1:l[i-1].pos }); return l;
@@ -447,17 +474,18 @@ function validar(uid,r,premio,opts){
     }
     return {valido:false,motivo};
   }
-  let motivo="sua cartela ainda não estava toda marcada";
+  const f=fmt(opts.formato||B().formato), alvo=f?f.idx.filter(i=>i!==CENTRO):null, precisaN=alvo?alvo.length:24;
+  let motivo=f?f.falta:"sua cartela ainda não estava toda marcada";
   for(const c of cs){
-    const n=numsDe(c).filter(x=>x!=null), mk=new Set(c.marcados||[]);
-    if(n.length<24||!n.every(x=>mk.has(x))) continue;
+    const nn=numsDe(c), n=(alvo?alvo.map(i=>nn[i]):nn).filter(x=>x!=null), mk=new Set(c.marcados||[]);
+    if(n.length<precisaN||!n.every(x=>mk.has(x))) continue;
     const falta=n.find(x=>!sort.has(x));
-    if(falta==null) return {valido:true,k:c.k,linha:"CHEIA"};
+    if(falta==null) return {valido:true,k:c.k,linha:f?(opts.formato||B().formato).toUpperCase():"CHEIA"};
     motivo=`o número ${falta} ainda não saiu`;
   }
   return {valido:false,motivo};
 }
-const linhaTxt=k=>!k?"":k==="CHEIA"?"cartela cheia":k.split("+").map(x=>x[0]==="H"?`linha ${x[1]} (deitada)`:`coluna ${x[1]} (em pé)`).join(" + ");
+const linhaTxt=k=>!k?"":k==="CHEIA"?"cartela cheia":k==="X"?"X completo":k==="MOLDURA"?"moldura completa":k.split("+").map(x=>x[0]==="H"?`linha ${x[1]} (deitada)`:`coluna ${x[1]} (em pé)`).join(" + ");
 function janelaAberta(){ const b=B(), cnt=b.sorteados.length; return b.fase==="jogo"&&cnt>0&&!b.pendente&&b.resolvido<cnt }
 function intervaloMs(){ return Math.max(3,Math.min(30,Number(B().intervalo)||7))*1000 }
 function segJanela(){ return Math.max(0,Math.ceil((st.marcoAuto+intervaloMs()-Date.now())/1000)) }
@@ -470,13 +498,13 @@ function conferirPedidos(d,cnt){
   st.pedidos.filter(p=>p.rodada===d.rodada&&p.premio===d.premio&&p.janela===cnt&&p.valido&&!p.conferido&&!String(p.id).startsWith("tmp"))
     .sort((a,c)=>(a.em||0)-(c.em||0)).forEach(p=>{
       if(vistos.has(p.uid)) return; vistos.add(p.uid);
-      const r=validar(p.uid,d.rodada,d.premio,{sorteados:d.sorteados,trava:travaDe(d.rodada)});
+      const r=validar(p.uid,d.rodada,d.premio,{sorteados:d.sorteados,trava:travaDe(d.rodada),formato:d.formato});
       if(r.valido) validos.push({...p,k:r.k,linha:r.linha}); else reprovados.push({p,motivo:"conferência do organizador: "+r.motivo});
     });
   return {validos,reprovados};
 }
 function patchVencedor(d,p,viaRoleta,cnt){
-  const v={rodada:d.rodada,premio:d.premio,uid:p.uid,k:p.k??0,linha:p.linha||"",em:Date.now(),viaRoleta:!!viaRoleta};
+  const v={formato:d.formato||"normal",rodada:d.rodada,premio:d.premio,uid:p.uid,k:p.k??0,linha:p.linha||"",em:Date.now(),viaRoleta:!!viaRoleta};
   const novo=d.premio+1;
   return {vencedores:[...d.vencedores,v],premio:Math.min(novo,2),fase:novo>2?"fim":"jogo",pendente:null,resolvido:cnt};
 }
@@ -561,22 +589,23 @@ function proximo(){ const it=fila.shift(); if(!it){ filaAtiva=false; ov.style.di
 /* C9: tela cheia do número só no telão; no celular e no painel, aviso que não bloqueia */
 function avisoNumero(n){
   n=numOk(n); if(n==null) return;
+  if(rota()==="telao"&&cena()==="bingo"&&!reduzMov){ Globo.pend.add(n); enfileirar({dur:2500,show(){ ov.style.display="none"; Globo.sortear(n); setTimeout(()=>{ corneta(); falar(`Número ${n}`,700) },1100) }}); return }
   if(rota()==="telao"){ enfileirar({dur:DUR_NUM_TELAO,show(){ ov.innerHTML=`<div class="ovtit">Número</div><div class="ovnum num">${n}</div>`; corneta(); falar(`Número ${n}`,900) }}); return }
   st.bolaNova=true; clearTimeout(st.bolaT); st.bolaT=setTimeout(()=>{ st.bolaNova=false },1600);
   if(rota()==="app"&&me()) vibrar(80);
   corneta(); falar(`Número ${n}`,900);
 }
 function avisoVencedor(v){
-  if(rota()==="telao"){ enfileirar({dur:DUR_VENC,show(){ ov.innerHTML=`<div class="ovtit">Bingo · ${esc(PREMIOS[v.premio].n)} · ${esc(PREMIOS[v.premio].p)}</div><div class="pop" style="margin:24px 0">${av(v.uid,180)}</div><div class="pop" style="font-size:54px;font-weight:900;color:var(--gold)">${esc(nomeDe(v.uid))} ganhou!</div><div class="ovtit mt12" style="font-size:18px">Cartela conferida ✓</div>`; corneta(); boom(6); falar(`${nomeDe(v.uid)} ganhou!`,800) }}); return }
-  st.banner={uid:v.uid,premio:v.premio}; st.bannerAte=Date.now()+8000;
+  if(rota()==="telao"){ enfileirar({dur:DUR_VENC,show(){ ov.innerHTML=`<div class="ovtit">Bingo · ${esc(prem(v.premio,v.formato).n)} · ${esc(prem(v.premio,v.formato).p)}</div><div class="pop" style="margin:24px 0">${av(v.uid,180)}</div><div class="pop" style="font-size:54px;font-weight:900;color:var(--gold)">${esc(nomeDe(v.uid))} ganhou!</div><div class="ovtit mt12" style="font-size:18px">Cartela conferida ✓</div>`; corneta(); boom(6); falar(`${nomeDe(v.uid)} ganhou!`,800) }}); return }
+  st.banner={uid:v.uid,premio:v.premio,formato:v.formato}; st.bannerAte=Date.now()+8000;
   boom(5); corneta();
-  if(rota()==="admin") toast(`${nomeDe(v.uid)} ganhou: ${PREMIOS[v.premio].n}`,"ok");
+  if(rota()==="admin") toast(`${nomeDe(v.uid)} ganhou: ${prem(v.premio,v.formato).n}`,"ok");
   setTimeout(()=>render(false),8100);
 }
 function ovRoleta(r){
   enfileirar({dur:DUR_ROLETA,show(){
     const cands=r.candidatos.map(id=>({id,nome:nomeDe(id)}));
-    const titulo=r.tipo==="podio"?`Desempate do ${r.pos}º lugar`:`Desempate · Rodada ${r.rodada} · ${PREMIOS[r.premio].n}`;
+    const titulo=r.tipo==="podio"?`Desempate do ${r.pos}º lugar`:`Desempate · Rodada ${r.rodada} · ${prem(r.premio,B().formato).n}`;
     ov.innerHTML=`<div class="eyebrow">🎡 Roleta</div><div class="h1 mt8">${esc(titulo)}</div><div class="roda-wrap"><div class="seta"></div><canvas id="roda" width="600" height="600"></canvas></div><div id="rodaRes" class="h1" style="color:var(--gold);min-height:40px" aria-live="assertive"></div>`;
     const cv=$("#roda"), g=cv.getContext("2d"), n=cands.length, seg=2*Math.PI/n;
     cands.forEach((c,i)=>{ g.beginPath(); g.moveTo(300,300); g.arc(300,300,290,-Math.PI/2+i*seg,-Math.PI/2+(i+1)*seg); g.closePath(); g.fillStyle=corDe(c.id); g.fill(); g.strokeStyle="#0A0F24"; g.lineWidth=4; g.stroke();
@@ -605,14 +634,13 @@ function netbar(){
   return `<div class="netbar" role="status">${ic("wifiOff",20)}<div><b>Sem internet</b><div class="small" style="color:#ffd2d2">${n?"Seus palpites ficam guardados neste aparelho e sobem quando a conexão voltar.":"Pode continuar usando. O que fizer fica guardado aqui."}</div></div></div>`;
 }
 function bnavHTML(){
-  const b=B(), on=b.rodada>0, fech=trav(), m=me();
+  const b=B(), fech=trav(), m=me();
   const it=[["inicio","home","Início"],["palpites","gift",fech?"Resultados":"Palpites"],["aovivo","live","Ao vivo"],["bingo","grid","Bingo"]];
   return `<nav class="bnav" aria-label="Navegação principal">${it.map(([k,i,l])=>{
-    const badge=(k==="aovivo"&&fech&&b.rodada===0&&(st.revs.length<N()||podioResolver().pend)&&st.tab!=="aovivo")||(k==="bingo"&&b.fase==="jogo"&&st.tab!=="bingo")||(k==="palpites"&&!fech&&m&&respondidas(m.id)<N()-1&&st.tab!=="palpites");
-    return `<button class="${st.tab===k?"on":""}" ${k==="bingo"&&!on?'aria-disabled="true"':""} ${st.tab===k?'aria-current="page"':""} onclick="goTab('${k}')">${ic(i,24)}<span>${l}</span>${badge?'<i class="bdg"></i>':""}</button>`}).join("")}</nav>`;
+    const badge=(k==="aovivo"&&fech&&!bingoAtivo()&&(st.revs.length<N()||podioResolver().pend)&&st.tab!=="aovivo")||(k==="bingo"&&(b.fase==="jogo"||(b.fase==="montagem"&&m&&!prontas(m.id,b.rodada)))&&st.tab!=="bingo")||(k==="palpites"&&!fech&&m&&respondidas(m.id)<N()-1&&st.tab!=="palpites");
+    return `<button class="${st.tab===k?"on":""}" ${st.tab===k?'aria-current="page"':""} onclick="goTab('${k}')">${ic(i,24)}<span>${l}</span>${badge?'<i class="bdg"></i>':""}</button>`}).join("")}</nav>`;
 }
 function goTab(k){
-  if(k==="bingo"&&B().rodada===0){ toast("O bingo começa depois da revelação. A aba libera sozinha."); return }
   st.tab=k; st.edit=null; if(k==="aovivo"){ st.fresh.podio=Date.now()+1500 } render(true); scrollTo(0,0);
 }
 
@@ -698,44 +726,68 @@ function saudacao(){ const h=new Date().getHours(); return h<5?"Boa noite,":h<12
 function homeHTML(){
   const m=me();
   return `<header class="row" style="margin-bottom:16px">${av(m,50)}<div class="grow"><div class="small">${saudacao()}</div><div class="h2">${esc(m.nome)}</div></div><button class="iconbtn" onclick="perfil()" aria-label="Perfil e ajustes">${ic("user",20)}</button></header>
-  ${agoraCard()}${kpisHome()}
+  ${agoraCard()}${!trav()&&respondidas(m.id)&&!tireiValido()?tireiCard():""}${kpisHome()}${quemJaFezHTML()}${dicasHTML()}
   <section class="card mt16" aria-label="Programação"><div class="eyebrow" style="margin-bottom:12px">Programação da noite</div>${agendaHTML()}</section>
   ${instalarHTML()}`;
 }
-function agoraCard(){
+/* v2.4: amigo secreto e bingo são duas trilhas separadas; o que está ao vivo vem primeiro */
+function bingoAtivo(){ const f=B().fase; return f==="montagem"||f==="jogo" }
+function amigoCompleto(){ return tudoRevelado()&&!podioResolver().pend }
+const card=(eb,t,d,btn,cls="hi",extra="")=>`<section class="card ${cls} mt12" aria-live="polite"><div class="eyebrow">${eb}</div><h2 class="h1 mt8">${t}</h2><p class="sub mt8">${d}</p>${extra}${btn?`<div class="mt16">${btn}</div>`:""}</section>`;
+function agoraCard(){ const bg=bingoCard(); return bingoAtivo()?bg+amigoCard():amigoCard()+bg }
+function amigoCard(){
   const b=B(), m=me(), tot=N()-1, r=respondidas(m.id), k=revelados(), pend=podioResolver().pend;
-  const card=(eb,t,d,btn,cls="hi",extra="")=>`<section class="card ${cls}" aria-live="polite"><div class="eyebrow">${eb}</div><h2 class="h1 mt8">${t}</h2><p class="sub mt8">${d}</p>${extra}${btn?`<div class="mt16">${btn}</div>`:""}</section>`;
   const live='<span class="chip live"><span class="dot blink"></span> AO VIVO</span>';
-  const cd=`<div class="row mt12 small" style="gap:6px">${ic("lock",16)} Palpites fecham em <b class="cd num" style="color:var(--gold)">${cdTxt()}</b></div>`;
+  const cd=`<div class="row mt12 small" style="gap:6px">${ic("lock",16)} ${C().modo==="aberto"?"Palpites abertos até o organizador encerrar":`Palpites fecham em <b class="cd num" style="color:var(--gold)">${cdTxt()}</b>`}</div>`;
   if(!trav()){
     if(tot<1) return card("Palpites","Aguardando participantes","O organizador ainda está cadastrando as pessoas.","");
     if(r===0) return card("Agora · Palpites abertos","Hora de dar seus palpites","Para cada pessoa, escolha quem você acha que ela tirou. Cada pessoa só pode ser escolhida uma vez. Dá para mudar até o prazo.",`<button class="btn pri lg block" onclick="st.quizMode='quiz';st.qIdx=0;goTab('palpites')">Começar palpites</button>`,"hi",cd);
-    if(!completo(m.id)) return card("Agora · Palpites abertos",`Faltam ${Math.max(1,tot-r)} palpite${tot-r>1?"s":""}`,`Você já respondeu ${r} de ${tot}. Os anteriores estão salvos.`,`<button class="btn pri lg block" onclick="continuar()">Continuar de onde parei</button>`,"hi",`<div class="progress mt12"><i style="width:${r/tot*100}%"></i></div>`+cd);
-    return card("Tudo pronto","Seus palpites estão salvos ✓",`Agora é esperar a revelação ao vivo. Você ainda pode mudar até ${prazoTxt()}.`,`<button class="btn block" onclick="st.quizMode='review';goTab('palpites')">Revisar meus palpites</button>`,"ok",cd);
+    if(!completo(m.id)) return card("Agora · Palpites abertos",`Faltam ${Math.max(1,tot-r)} palpite${tot-r>1?"s":""}`,`Você já respondeu ${r} de ${tot}. Os anteriores estão salvos.`,`<button class="btn pri lg block" onclick="continuar()">Continuar de onde parei</button><button class="btn block mt8" onclick="st.quizMode='review';goTab('palpites')">Ver meus palpites</button>`,"hi",`<div class="progress mt12"><i style="width:${r/tot*100}%"></i></div>`+cd);
+    return card("Tudo pronto","Seus palpites estão salvos ✓",`Agora é esperar a revelação ao vivo. ${C().modo==="aberto"?"Você ainda pode mudar até o organizador encerrar.":`Você ainda pode mudar até ${prazoTxt()}.`}`,`<button class="btn block" onclick="st.quizMode='review';goTab('palpites')">Revisar meus palpites</button>`,"ok",cd);
   }
-  if(b.rodada===0){
     if(tudoRevelado()&&pend) return card(live,"Empate no pódio!",pend.candidatos.includes(m.id)?`Você está disputando o ${pend.pos}º lugar. A roleta decide!`:"A roleta vai decidir o desempate.",`<button class="btn live lg block" onclick="goTab('aovivo')">Acompanhar ao vivo</button>`);
     if(!tudoRevelado()) return card(live,k?"A revelação está acontecendo":"A revelação vai começar",k?`${k} de ${N()} revelados · você está em ${posDe(m.id,k)}º lugar.`:"Os palpites foram encerrados. Fique de olho no telão!",`<button class="btn live lg block" onclick="goTab('aovivo')">Assistir à revelação</button>`);
-    const p=posDe(m.id,N()); return card("Resultado final",`Você ficou em ${p}º lugar ${p<=3?["🥇","🥈","🥉"][p-1]:""}`,`${pts(m.id,N())} acertos. Próxima atração: Bingo da virada.`,`<button class="btn pri lg block" onclick="goTab('aovivo')">Ver o pódio</button>`);
-  }
+    const p=posDe(m.id,N()); return card("Resultado final",`Você ficou em ${p}º lugar ${p<=3?["🥇","🥈","🥉"][p-1]:""}`,`${pts(m.id,N())} acertos no amigo secreto.`,`<button class="btn pri lg block" onclick="goTab('aovivo')">Ver o pódio</button>`);
+}
+function bingoCard(){
+  const b=B(), m=me();
   if(b.fase==="montagem"){ const nc=nCartelas(b.rodada), cs=cartasDe(m.id,b.rodada), f=Array.from({length:nc},(_,i)=>24-numsDe(cs.find(c=>c.k===i)).filter(x=>x!=null).length).reduce((a,c)=>a+c,0), ok=prontas(m.id,b.rodada);
     return card(`Bingo · Rodada ${b.rodada}${b.rodada>2?" (extra)":""}`,ok?"Cartelas prontas ✓":"Monte suas cartelas",ok?"Aguarde o organizador começar a rodada.":`Faltam ${f} números. Escolha à mão ou complete no aleatório.`,`<button class="btn ${ok?"":"pri"} lg block" onclick="goTab('bingo')">${ok?"Ver cartelas":"Montar cartelas"}</button>`,ok?"ok":"hi") }
-  if(b.fase==="jogo") return card('<span class="chip live"><span class="dot blink"></span> BINGO AO VIVO</span>',`Valendo: ${PREMIOS[b.premio].n}`,`Número da vez: <b style="color:var(--gold)">${b.sorteados[b.sorteados.length-1]??"–"}</b>`,`<button class="btn live lg block" onclick="goTab('bingo')">Ir para minha cartela</button>`);
-  if(b.rodada===1&&b.fase==="fim") return card("Bingo · Rodada 1 encerrada","Já já tem a Rodada 2","Na próxima rodada são 2 cartelas por pessoa.",`<button class="btn block" onclick="goTab('bingo')">Ver ganhadores</button>`);
-  return card("Fim de festa","Obrigado por jogar! Feliz 2027 🥂","Veja os ganhadores no Bingo e o pódio no Ao vivo. Se rolar uma rodada extra, ela aparece aqui.",`<button class="btn block" onclick="goTab('bingo')">Ver ganhadores</button>`,"ok");
+  if(b.fase==="jogo") return card('<span class="chip live"><span class="dot blink"></span> BINGO AO VIVO</span>',`Valendo: ${prem(b.premio,b.formato).n}`,`Número da vez: <b style="color:var(--gold)">${b.sorteados[b.sorteados.length-1]??"–"}</b>`,`<button class="btn live lg block" onclick="goTab('bingo')">Ir para minha cartela</button>`);
+  if(!b.rodada) return "";
+  if(b.fase==="fim") return card(`Bingo · Rodada ${b.rodada} encerrada`,"Rodada encerrada 🏁","Se tiver outra rodada, ela aparece aqui.",`<button class="btn block" onclick="goTab('bingo')">Ver ganhadores</button>`,"");
+  return b.vencedores.length?`<button class="card mt12 row" style="width:100%;text-align:left" onclick="goTab('bingo')">${ic("trophy",20)}<span class="grow"><b>Ganhadores do bingo</b></span><span class="chip">${b.vencedores.length}</span></button>`:"";
 }
 function continuar(){ const al=alvosDe(st.user), r=respostasValidas(st.user), i=al.findIndex(x=>!r[x]); st.qIdx=i<0?0:i; st.quizMode="quiz"; goTab("palpites") }
+/* v2.5: até o prazo, todo mundo vê quem já terminou (nunca o que respondeu) */
+function quemJaFezHTML(){
+  if(trav()||N()<2) return "";
+  const f=st.parts.filter(p=>completo(p.id)), nao=st.parts.filter(p=>!completo(p.id)), ult=f.filter(p=>p.concluidoEm).sort((a,b)=>b.concluidoEm-a.concluidoEm)[0];
+  const q=ult?Math.floor((Date.now()-ult.concluidoEm)/60000):0, ha=q<2?"agora há pouco":q<60?`há ${q} min`:q<1440?`há ${Math.floor(q/60)} h`:`há ${Math.floor(q/1440)} dia${q>=2880?"s":""}`;
+  return `<section class="card mt12"><div class="row" style="justify-content:space-between"><div class="eyebrow">Quem já palpitou</div><span class="chip ${nao.length?"":"ok"}">${f.length} de ${N()}</span></div><div class="feitos mt12">${[...f,...nao].map(p=>{ const ok=completo(p.id); return `<div class="${ok?"":"nao"}"><span class="fw">${av(p,46)}${ok?`<i>${ic("check",12)}</i>`:""}</span><span>${esc(p.nome)}</span></div>` }).join("")}</div>${nao.length?ult?`<p class="small mt12">Último a terminar: <b>${esc(ult.nome)}</b>, ${ha}</p>`:"":'<p class="small mt12">Todo mundo palpitou! Agora é esperar a revelação. 🎆</p>'}</section>`;
+}
+/* v2.5: dicas anônimas do sorteio, cada um dá a sua sobre quem tirou */
+function dicasHTML(){
+  if(trav()||!C().dicas) return ""; const m=me(), l=st.parts.filter(p=>p.dica&&p.id!==m.id);
+  return `<section class="card mt12"><div class="eyebrow">💡 Dicas da galera</div><p class="small mt8">Cada um dá uma dica sobre quem tirou, sem falar o nome. Ajuda os outros a palpitar.</p>${l.length?`<div class="list mt8">${l.map(p=>`<div class="it">${av(p,36)}<div class="grow"><div class="small">${esc(p.nome)} tirou alguém que…</div><div style="font-weight:700">${esc(p.dica)}</div></div></div>`).join("")}</div>`:""}
+  ${m.dica?`<div class="card mt12 row" style="background:var(--s2)"><div class="grow"><div class="small">Sua dica</div><b>${esc(m.dica)}</b></div><button class="btn sm" onclick="editarDica()">Mudar</button></div>`:`<button class="btn block mt12" onclick="editarDica()">Dar minha dica</button>`}</section>`;
+}
+function editarDica(){ const m=me(); if(!m||trav()) return; openSheet(`<h2 class="h2">Eu tirei alguém que…</h2><p class="sub mt8">Todo mundo vai ver, com o seu nome. Não conte quem é!</p><input class="inp mt12" id="dica" maxlength="80" placeholder="adora pescar" value="${esc(m.dica)}" aria-label="Sua dica"><div class="row mt16"><button class="btn grow" onclick="closeSheet()">Cancelar</button><button class="btn pri grow" onclick="salvarDica()">Salvar</button></div>${m.dica?`<button class="btn ghost block mt8" onclick="document.getElementById('dica').value='';salvarDica()">Tirar minha dica</button>`:""}`) }
+async function salvarDica(){
+  const m=me(), v=String(($("#dica")||{}).value||"").trim().slice(0,80); if(!m||trav()) return;
+  const pal=semAc(v).split(/[^a-z0-9]+/i), nome=v&&st.parts.find(p=>semAc(p.nome).split(/\s+/).some(x=>x.length>2&&!["dona","seu","tia","tio","vovo"].includes(x.toLowerCase())&&pal.includes(x)));
+  if(nome){ toast("A dica não pode ter o nome de ninguém da lista","bad"); return }
+  fecharSheetSilencioso(); await tenta(()=>updateDoc(doc(db,"participantes",m.id),{dica:v||null}),v?"Dica publicada ✓":"Dica retirada");
+}
 function kpisHome(){
   if(!trav()) return ""; const k=revelados(), g=B().vencedores.filter(v=>v.uid===st.user).length;
   return `<div class="kp mt12"><div><div class="v num">${pts(st.user,k)}</div><div class="l">acertos</div></div><div><div class="v num">${k?posDe(st.user,k)+"º":"–"}</div><div class="l">posição</div></div><div><div class="v num">${g}</div><div class="l">prêmios no bingo</div></div></div>`;
 }
 function agendaHTML(){
-  const b=B(), r=b.rodada;
-  const passos=[["Palpites",`até ${prazoTxt()}`],["Revelação ao vivo","logo depois do prazo"],["Bingo · Rodada 1","1 cartela por pessoa"],["Bingo · Rodada 2","2 cartelas por pessoa"]];
-  if(r>2) passos.push([`Bingo · Rodada ${r} (extra)`,`${nCartelas(r)} cartela${nCartelas(r)>1?"s":""} por pessoa`]);
-  let idx=!trav()?0:r===0?1:Math.min(r+1,passos.length-1);
-  const tudoFim=r>=2&&b.fase==="fim";
-  return `<div class="agenda">${passos.map(([t,d],i)=>{ const c=(i<idx||(tudoFim&&i<=idx))?"done":i===idx?"now":"next"; return `<div class="st ${c}"><span class="b">${c==="done"?"✓":i+1}</span><div><div class="t" style="font-weight:700">${t}${c==="now"?' <span class="chip warn" style="margin-left:6px">agora</span>':""}</div><div class="small">${d}</div></div></div>`}).join("")}</div>`;
+  const b=B(), am=[["Palpites",C().modo==="aberto"?"abertos até o organizador encerrar":`até ${prazoTxt()}`,trav()?"done":"now"],["Revelação ao vivo e pódio","depois dos palpites",!trav()?"next":amigoCompleto()?"done":"now"]];
+  const bg=[]; for(let i=1;i<=Math.max(2,b.rodada);i++){ const e=i<b.rodada||(i===b.rodada&&(b.fase==="fim"||(b.fase==="parado"&&!b.voltaPara)))?"done":i===b.rodada?(b.fase==="parado"?"pausa":"now"):"next"; bg.push([`Rodada ${i}${i>2?" (extra)":""}`,`${i===1?"1 cartela":i===2?"2 cartelas":nCartelas(i)>1?"2 cartelas":"1 cartela"} por pessoa`,e]) }
+  const bl=(t,l)=>`<div class="small" style="font-weight:800;margin:0 0 10px;color:var(--txt)">${t}</div><div class="agenda">${l.map(([t,d,c],i)=>`<div class="st ${c==="pausa"?"next":c}"><span class="b">${c==="done"?"✓":i+1}</span><div><div class="t" style="font-weight:700">${t}${c==="now"?' <span class="chip warn" style="margin-left:6px">agora</span>':c==="pausa"?' <span class="chip" style="margin-left:6px">em pausa</span>':""}</div><div class="small">${d}</div></div></div>`).join("")}</div>`;
+  return bl("🎁 Amigo secreto",am)+'<div style="height:16px"></div>'+bl("🎱 Bingo · a qualquer momento",bg);
 }
 function tglRow(k,t,d){ return `<div class="it"><div class="grow"><div style="font-weight:700">${t}</div><div class="small">${d}</div></div><button class="tgl ok ${st[k]?"on":""}" style="padding:6px" role="switch" aria-label="${t}" aria-checked="${st[k]}" onclick="alternar('${k}');this.classList.toggle('on',!!st['${k}']);this.setAttribute('aria-checked',st['${k}'])"><i></i></button></div>` }
 function perfil(){
@@ -746,7 +798,7 @@ function perfil(){
 }
 
 /* ---------- palpites ---------- */
-function palpTab(){ if(trav()) return resultadosHTML(); if(st.quizMode==="review") return reviewHTML(); if(st.quizMode==="done") return doneHTML(); return quizHTML() }
+function palpTab(){ if(trav()) return resultadosHTML(); if(st.quizMode==="quiz"&&!tireiValido()&&!st.pulouTirei&&N()>1) return tireiPassoHTML(); if(st.quizMode==="review") return reviewHTML(); if(st.quizMode==="done") return doneHTML(); return quizHTML() }
 function pendentes(){ return st.pendTargets.size }
 function syncChip(){
   const pe=pendentes(), docPend=st.palpPend[st.user];
@@ -767,10 +819,10 @@ function quizHTML(){
   const soDono=!cur&&!liv.length;
   return `<div class="topbar"><button class="iconbtn" onclick="goTab('inicio')" aria-label="Voltar ao início">${ic("back")}</button><div class="grow"><div class="small">Pergunta <b>${i+1}</b> de ${tot}</div><div class="progress mt8"><i style="width:${r/tot*100}%"></i></div></div>${syncChip()}</div>
   <div class="qdots" aria-label="Perguntas">${al.map((x,j)=>`<button class="qd ${resp[x]?"done":""} ${j===i?"cur":""}" onclick="st.qIdx=${j};render(true)" aria-label="Pergunta ${j+1}${resp[x]?", respondida":""}"></button>`).join("")}</div>
-  <div class="slide" style="margin-top:14px"><div class="center">${av(a,92)}<h2 class="h1 mt12">Quem <span style="color:var(--gold)">${esc(nomeDe(a))}</span> tirou?</h2><p class="small mt8">${r} respondidas · ${tot-r} restantes</p></div>
+  <div class="slide" style="margin-top:14px"><div class="center">${av(a,92)}<h2 class="h1 mt12">Quem <span style="color:var(--gold)">${esc(nomeDe(a))}</span> tirou?</h2>${C().dicas&&P(a).dica?`<div class="dica mt12">💡 ${esc(nomeDe(a))} tirou alguém que… <b>${esc(P(a).dica)}</b></div>`:""}<p class="small mt8">${r} respondidas · ${tot-r} restantes</p></div>
   ${soDono?`<div class="card warn mt16 small"><b>Sobrou só o próprio ${esc(nomeDe(a))}</b>, e ninguém tira a si mesmo${tq?" (quem você tirou fica de fora)":""}. Toque num nome já usado aqui embaixo para trocar de lugar.</div>`:""}
   ${liv.length?`<div class="opts mt16" role="radiogroup" aria-label="Quem ${esc(nomeDe(a))} tirou">${liv.map(bt).join("")}</div>`:""}
-  ${uso.length?`<div class="small mt16" style="margin-bottom:8px">Já usados (cada pessoa só pode ser escolhida uma vez) · tocar troca de lugar</div><div class="opts">${uso.map(bt).join("")}</div>`:""}${tq?`<p class="small mt12">🙈 1 nome escondido: quem você tirou (nunca é a resposta certa).</p>`:""}</div>${tireiCard()}
+  ${uso.length?`<div class="small mt16" style="margin-bottom:8px">Já usados (cada pessoa só pode ser escolhida uma vez) · tocar troca de lugar</div><div class="opts">${uso.map(bt).join("")}</div>`:""}${tq?`<p class="small mt12">🙈 1 nome escondido: quem você tirou (nunca é a resposta certa).</p>`:""}</div>
   <div class="row mt16"><button class="btn" onclick="qNav(-1)" ${i===0?"disabled":""}>Anterior</button><button class="btn pri grow" onclick="qNav(1)">${i===tot-1?"Revisar tudo":"Próxima"}</button></div>
   <p class="small center mt12">Ao tocar num nome, passamos sozinhos para a próxima.<br>${ic("check",12)} salvo no servidor · ${ic("cloud",12)} guardado só neste aparelho</p>`;
 }
@@ -808,21 +860,30 @@ function limparPalpites(){
 }
 /* ---------- quem eu tirei (guardado escondido; o nome só aparece no olhinho) ---------- */
 function tireiValido(){ const t=st.tirei; return t&&t!==st.user&&P(t)?t:null }
+function tireiPassoHTML(){
+  const u=st.user;
+  return `<div class="topbar"><button class="iconbtn" onclick="goTab('inicio')" aria-label="Voltar ao início">${ic("back")}</button><div class="grow"><div class="small">Antes de começar</div></div></div>
+  <div class="center"><h1 class="h1">Quem <span style="color:var(--gold)">você</span> tirou?</h1><p class="sub mt8">Conte certo e já ganhe <b style="color:var(--gold)">1 acerto</b>.</p></div>
+  <div class="card mt12 small row">${ic("lock",20)}<div class="grow">Fica escondido. Não aparece no painel do organizador nem para ninguém, até você revelar na festa.</div></div>
+  <div class="opts mt16">${st.parts.filter(p=>p.id!==u).map(p=>`<button class="opt" onclick="definirTirei('${p.id}')">${av(p,36)}<span class="grow">${esc(p.nome)}</span></button>`).join("")}</div>
+  <button class="btn ghost block mt16" onclick="st.pulouTirei=true;render(true);scrollTo(0,0)">Pular por enquanto</button>`;
+}
 function tireiCard(){
   if(trav()) return "";
   const t=tireiValido(), ver=Date.now()<st.tireiVerAte;
-  if(!t) return `<div class="card mt16 small row"><div class="grow">💡 <b style="color:var(--txt)">Dica:</b> quem você tirou nunca é a resposta certa pra ninguém. Marque aqui e essa pessoa sai da lista, escondida.</div><button class="btn sm" onclick="escolherTirei()">Quem eu tirei</button></div>`;
-  return `<div class="card mt16 row"><div class="grow"><div class="small">Quem eu tirei</div><div style="font-weight:800;font-size:18px;letter-spacing:${ver?"0":".2em"}">${ver?esc(nomeDe(t)):"••••••"}</div><div class="small">Fica fora da lista de palpites.</div></div><button class="iconbtn" onclick="verTirei()" aria-label="${ver?"Esconder":"Mostrar por 5 segundos"} quem eu tirei">${ic(ver?"eyeOff":"eye",20)}</button><button class="btn sm" onclick="escolherTirei()">Trocar</button></div>`;
+  if(!t) return `<div class="card warn mt12 row"><div class="grow"><b>Conte quem você tirou</b><div class="small">Vale 1 acerto e fica escondido até a revelação.</div></div><button class="btn sm pri" onclick="escolherTirei()">Contar</button></div>`;
+  return `<div class="card ok mt12 row"><div class="grow"><div class="small">Você tirou</div><div style="font-weight:800;font-size:18px;letter-spacing:${ver?"0":".2em"}">${ver?esc(nomeDe(t)):"••••••"}</div><div class="small">Vale 1 acerto quando for revelado</div></div><button class="iconbtn" onclick="verTirei()" aria-label="${ver?"Esconder":"Mostrar por 5 segundos"} quem eu tirei">${ic(ver?"eyeOff":"eye",20)}</button><button class="btn sm" onclick="escolherTirei()">Trocar</button></div>`;
 }
 function verTirei(){ if(Date.now()<st.tireiVerAte) st.tireiVerAte=0; else { st.tireiVerAte=Date.now()+5000; setTimeout(()=>render(true),5100) } render(true) }
 function escolherTirei(){
-  const u=st.user; if(!u) return;
-  openSheet(`<h2 class="h2">Quem você tirou?</h2><p class="sub mt8">Fica guardado escondido. O nome só aparece quando você tocar no 👁, e some sozinho em 5 segundos.</p><div class="pick mt16">${st.parts.filter(p=>p.id!==u).map(p=>`<button onclick="definirTirei('${p.id}')">${av(p,44)}${esc(p.nome)}</button>`).join("")}</div>${tireiValido()?`<button class="btn ghost block mt12" onclick="definirTirei(null)">Não quero informar</button>`:""}<button class="btn block mt8" onclick="closeSheet()">Cancelar</button>`);
+  const u=st.user; if(!u) return; if(trav()){ toast("Os palpites já foram encerrados."); return }
+  openSheet(`<h2 class="h2">Quem você tirou?</h2><p class="sub mt8">Se estiver certo, vale 1 acerto. Fica guardado escondido. O nome só aparece quando você tocar no 👁, e some sozinho em 5 segundos.</p><div class="pick mt16">${st.parts.filter(p=>p.id!==u).map(p=>`<button onclick="definirTirei('${p.id}')">${av(p,44)}${esc(p.nome)}</button>`).join("")}</div>${tireiValido()?`<button class="btn ghost block mt12" onclick="definirTirei(null)">Não quero informar</button>`:""}<button class="btn block mt8" onclick="closeSheet()">Cancelar</button>`);
 }
 async function definirTirei(id){
   fecharSheetSilencioso();
   const u=st.user; if(!u) return;
   if(id&&(!P(id)||id===u)) return;
+  if(trav()){ toast("Os palpites já foram encerrados."); return }
   st.tirei=id; st.tireiVerAte=0;
   if(id&&!trav()){
     const m={...respostasValidas(u)}, abertas=Object.keys(m).filter(a=>m[a]===id);
@@ -834,13 +895,15 @@ async function definirTirei(id){
 }
 function qNav(d){ const tot=N()-1; if(d>0&&st.qIdx>=tot-1){ st.quizMode="review"; render(true); scrollTo(0,0); return } st.qIdx=Math.max(0,Math.min(tot-1,st.qIdx+d)); render(true); scrollTo(0,0) }
 function reviewHTML(){
-  const u=st.user, al=alvosDe(u), resp=respostasValidas(u), falt=al.filter(a=>!resp[a]);
-  return `<div class="topbar"><button class="iconbtn" onclick="st.quizMode='quiz';render(true)" aria-label="Voltar às perguntas">${ic("back")}</button><div class="grow"><div class="h2">Revise seus palpites</div><div class="small">${al.length-falt.length} de ${al.length} respondidas</div></div>${syncChip()}</div>
-  ${falt.length?`<div class="card warn"><b>Faltam ${falt.length}:</b> ${falt.map(a=>esc(nomeDe(a))).join(", ")}<div class="mt12"><button class="btn pri sm" onclick="continuar()">Responder agora</button></div></div>`:""}
-  <div class="card mt12 list">${al.map((a,j)=>{ const x=resp[a]; return `<div class="it">${av(a,36)}<div class="grow"><div style="font-weight:700">${esc(nomeDe(a))} tirou</div><div class="small">${x?esc(nomeDe(x)):'<span style="color:var(--gold)">sem resposta</span>'}</div></div>${x?stIcon(a):""}<button class="iconbtn" onclick="st.qIdx=${j};st.quizMode='quiz';render(true);scrollTo(0,0)" aria-label="Mudar palpite de ${esc(nomeDe(a))}">${ic("edit",18)}</button></div>` }).join("")}</div>
-  <button class="btn pri lg block mt16" ${falt.length?"disabled":""} onclick="concluirPalpites()">Concluir palpites</button>
+  const u=st.user, al=alvosDe(u), resp=respostasValidas(u), falt=al.filter(a=>!resp[a]), n=al.length-falt.length, t=tireiValido(), ex=al.find(a=>resp[a]);
+  const linha=a=>{ const x=resp[a], j=al.indexOf(a); return `<button class="par ${x?"":"falta"}" onclick="st.qIdx=${j};st.quizMode='quiz';st.pulouTirei=true;render(true);scrollTo(0,0)" aria-label="${esc(nomeDe(a))} tirou ${x?esc(nomeDe(x)):"sem resposta"}. Tocar para mudar"><span class="pp">${av(a,44)}<b>${esc(nomeDe(a))}</b></span><span class="seta2"><small>tirou</small>→</span><span class="pp">${x?av(x,44):'<span class="av" style="width:44px;height:44px;background:var(--s2);color:var(--gold);font-size:20px">?</span>'}<b style="color:var(--gold)">${x?esc(nomeDe(x)):"escolher"}</b></span><span class="pe">${x&&st.pendTargets.has(a)?stIcon(a):ic("edit",16)}</span></button>` };
+  return `<div class="topbar"><button class="iconbtn" onclick="goTab('inicio')" aria-label="Voltar ao início">${ic("back")}</button><div class="grow"><div class="h2">Meus palpites</div></div>${syncChip()}</div>
+  <div class="row wrap" style="gap:8px"><span class="chip ${falt.length?"warn":"ok"}">${falt.length?`${n} de ${al.length} palpites`:`✓ ${n} palpites feitos`}</span><span class="chip ${t?"ok":"warn"}">${t?"✓ Contou quem tirou":"Falta contar quem você tirou"}</span></div>
+  ${ex?`<p class="small mt12">Como ler: <b style="color:var(--txt)">você acha que ${esc(nomeDe(ex))} tirou ${esc(nomeDe(resp[ex]))}</b>. Toque numa linha para mudar.</p>`:""}
   ${tireiCard()}
-  ${al.length-falt.length?`<button class="btn ghost block mt16" style="color:#ff9b9b" onclick="limparPalpites()">Limpar todos os palpites</button>`:""}`;
+  <div class="pares mt12">${[...falt,...al.filter(a=>resp[a])].map(linha).join("")}</div>
+  ${falt.length?`<button class="btn pri lg block mt16" onclick="continuar()">Responder ${falt.length===1?"o que falta":`os ${falt.length} que faltam`}</button>`:`<button class="btn pri lg block mt16" onclick="concluirPalpites()">Concluir palpites</button>`}
+  ${n?`<button class="btn ghost block mt16" style="color:#ff9b9b" onclick="limparPalpites()">Limpar todos os palpites</button>`:""}`;
 }
 async function concluirPalpites(){
   const m=me(); if(!m||!completo(m.id)) return;
@@ -849,15 +912,16 @@ async function concluirPalpites(){
 }
 function doneHTML(){
   const p=pendentes()||(st.palpPend[st.user]?1:0);
-  return `<div class="center" style="padding:20px 0 8px"><span class="av" style="width:88px;height:88px;background:var(--green)">${ic("check",44)}</span><h1 class="h1 mt16">Palpites ${p&&!st.online?"guardados":"enviados"}!</h1><p class="sub mt8">Você pode mudar até <b>${prazoTxt()}</b>.</p></div>
+  return `<div class="center" style="padding:20px 0 8px"><span class="av" style="width:88px;height:88px;background:var(--green)">${ic("check",44)}</span><h1 class="h1 mt16">Palpites ${p&&!st.online?"guardados":"enviados"}!</h1><p class="sub mt8">${C().modo==="aberto"?"Você pode mudar até o organizador encerrar.":`Você pode mudar até <b>${prazoTxt()}</b>.`}</p></div>
   ${p&&!st.online?`<div class="card bad mt12 small">Alguns palpites ainda não chegaram ao servidor. Estão guardados neste aparelho e sobem quando a internet voltar. Pode até fechar o app.</div>`:""}
   <div class="card mt16"><div class="eyebrow">Próxima etapa</div><div class="h2 mt8">Revelação ao vivo</div><p class="small mt8">Começa depois do prazo: <b class="cd num">${cdTxt()}</b></p></div>
-  <button class="btn block mt16" onclick="st.quizMode='review';render(true)">Revisar palpites</button><button class="btn ghost block mt8" onclick="goTab('inicio')">Voltar ao início</button>`;
+  ${tireiValido()?"":tireiCard()}<button class="btn block mt16" onclick="st.quizMode='review';render(true)">Ver meus palpites</button><button class="btn ghost block mt8" onclick="goTab('inicio')">Voltar ao início</button>`;
 }
+function proprioHTML(u,r){ const eu=u===st.user; return `<div class="it">${av(u,36)}<div class="grow"><div style="font-weight:700">${eu?"Você":esc(nomeDe(u))} tirou ${r?`<span style="color:var(--gold)">${esc(nomeDe(r.tirou))}</span>`:'<span class="small">?</span>'}</div><div class="small">${r?(r.disse?"Contou certo antes da festa":"Não contou, ou contou errado"):eu&&tireiValido()?"Você contou quem tirou":"O próprio sorteado"}</div></div>${r?(r.disse?'<span class="chip ok">+1 acerto</span>':'<span class="chip">sem ponto</span>'):'<span class="chip">aguardando</span>'}</div>` }
 function resultadosHTML(){
   const u=st.user, k=revelados(), rev=st.revs.slice(0,k), m=palpDe(u);
   return `<div class="eyebrow">Palpites encerrados</div><h1 class="h1 mt8">Meus palpites</h1><p class="sub mt8">${pts(u,k)} acertos até agora · ${rev.length} de ${N()} revelados</p>
-  <div class="card mt16 list">${alvosDe(u).map(a=>{ const r=rev.find(x=>x.quem===a), ok=r&&m[a]===r.tirou; return `<div class="it">${av(a,36)}<div class="grow"><div style="font-weight:700">${esc(nomeDe(a))} tirou ${r?`<span style="color:var(--gold)">${esc(nomeDe(r.tirou))}</span>`:'<span class="small">?</span>'}</div><div class="small">Seu palpite: ${m[a]?esc(nomeDe(m[a])):"não respondeu"}</div></div>${r?(ok?'<span class="chip ok">acertou</span>':'<span class="chip bad">errou</span>'):'<span class="chip">aguardando</span>'}</div>` }).join("")}</div>`;
+  <div class="card mt16 list">${proprioHTML(u,rev.find(x=>x.quem===u))}${alvosDe(u).map(a=>{ const r=rev.find(x=>x.quem===a), ok=r&&m[a]===r.tirou; return `<div class="it">${av(a,36)}<div class="grow"><div style="font-weight:700">${esc(nomeDe(a))} tirou ${r?`<span style="color:var(--gold)">${esc(nomeDe(r.tirou))}</span>`:'<span class="small">?</span>'}</div><div class="small">Seu palpite: ${m[a]?esc(nomeDe(m[a])):"não respondeu"}</div></div>${r?(ok?'<span class="chip ok">acertou</span>':'<span class="chip bad">errou</span>'):'<span class="chip">aguardando</span>'}</div>` }).join("")}</div>`;
 }
 
 /* ---------- ao vivo: revelação, ranking, pódio ---------- */
@@ -868,7 +932,7 @@ function liveTab(){
   if(tudoRevelado()){
     const {pend}=podioResolver();
     if(pend) return head+empateHTML(false,pend)+rankBlock(n,true);
-    return head+`<div class="stage"><div class="eyebrow">Resultado final</div><h2 class="h1 mt8">Pódio da virada</h2><p class="small mt8">Toque em alguém para ver os palpites</p>${podiumHTML(false)}</div>${me()?`<div class="card mt12 center"><b>Você ficou em ${posDe(st.user,n)}º lugar</b> · ${pts(st.user,n)} acertos</div>`:""}`+rankBlock(n,true)+histBlock(n);
+    return head+`<div class="stage"><div class="eyebrow">Resultado final</div><h2 class="h1 mt8">Pódio da virada</h2><p class="small mt8">Toque em alguém para ver os palpites</p>${podiumHTML(false)}</div>${me()?`<div class="card mt12 center"><b>Você ficou em ${posDe(st.user,n)}º lugar</b> · ${pts(st.user,n)} acertos</div>`:""}`+destaquesHTML()+rankBlock(n,true)+galeraHTML()+histBlock(n);
   }
   return head+`<p class="small" style="margin:-4px 0 10px">Revelação <b>${st.revs.length}</b> de ${n}</p>`+stageHTML(false)+meuResultado()+rankBlock(k,false)+histBlock(k);
 }
@@ -882,7 +946,7 @@ function stageHTML(big){
 }
 function meuResultado(){
   const u=st.user; if(!me()) return ""; const k=revelados(); if(!k) return ""; const r=st.revs[k-1]; let t,c;
-  if(r.quem===u){ t="Essa era a sua! Agora todo mundo sabe 🤫"; c="warn" }
+  if(r.quem===u){ t=r.disse?"Essa era a sua! +1 por ter contado 🤫":"Essa era a sua! Agora todo mundo sabe 🤫"; c=r.disse?"ok":"warn" }
   else { const g=palpDe(u)[r.quem]; if(g===r.tirou){ t="Você acertou! +1 ponto"; c="ok" } else { t=g?`Você chutou ${esc(nomeDe(g))}`:"Você não respondeu essa"; c="bad" } }
   const p=posDe(u,k), pa=k>1?posDe(u,k-1):p, d=pa-p;
   return `<div class="card ${c} mt12 row"><div class="grow"><b>${t}</b><div class="small">Você está em <b>${p}º</b> lugar${d>0?` · subiu ${d}`:d<0?` · caiu ${-d}`:""}</div></div><div class="h1 num" aria-label="${pts(u,k)} pontos">${pts(u,k)}</div></div>`;
@@ -894,7 +958,7 @@ function rankBlock(k,clic){
 }
 function histBlock(k){
   if(!k) return ""; const u=st.user, m=palpDe(u), logado=!!me();
-  return `<details class="card mt12"><summary class="row" style="justify-content:space-between"><span>Todas as revelações</span><span class="chip">${k}</span></summary><div class="list mt8">${st.revs.slice(0,k).map((r,i)=>`<div class="it"><span class="small num" style="width:20px">${i+1}</span>${av(r.quem,28)}<span class="small">→</span>${av(r.tirou,28)}<span class="grow small" style="color:var(--txt)">${esc(nomeDe(r.quem))} tirou <b>${esc(nomeDe(r.tirou))}</b></span>${!logado||r.quem===u?"":m[r.quem]===r.tirou?'<span class="chip ok">✓</span>':'<span class="chip bad">✗</span>'}</div>`).reverse().join("")}</div></details>`;
+  return `<details class="card mt12"><summary class="row" style="justify-content:space-between"><span>Todas as revelações</span><span class="chip">${k}</span></summary><div class="list mt8">${st.revs.slice(0,k).map((r,i)=>`<div class="it"><span class="small num" style="width:20px">${i+1}</span>${av(r.quem,28)}<span class="small">→</span>${av(r.tirou,28)}<span class="grow small" style="color:var(--txt)">${esc(nomeDe(r.quem))} tirou <b>${esc(nomeDe(r.tirou))}</b></span>${!logado?"":(r.quem===u?r.disse:m[r.quem]===r.tirou)?'<span class="chip ok">✓</span>':'<span class="chip bad">✗</span>'}</div>`).reverse().join("")}</div></details>`;
 }
 function empateHTML(big,pend){
   return `<div class="stage"><div style="font-size:${big?90:48}px">🎡</div><h2 class="h1 mt8" style="${big?"font-size:84px":""}">Empate no ${pend.pos}º lugar!</h2><p class="sub mt8" style="${big?"font-size:32px":""}">${filaAtiva?"A roleta está girando…":"Aguardando a roleta do organizador"}</p><div class="row mt16 wrap" style="justify-content:center;gap:${big?50:22}px">${pend.candidatos.map(id=>`<div class="center">${av(id,big?170:72)}<div style="font-weight:800;margin-top:8px;font-size:${big?40:16}px">${esc(nomeDe(id))}</div><div class="small" style="${big?"font-size:26px":""}">${pts(id,N())} acerto${pts(id,N())===1?"":"s"}</div></div>`).join("")}</div>${!big&&pend.candidatos.includes(st.user)?'<p class="mt16" style="color:var(--gold);font-weight:700">Você está na disputa! 🤞</p>':""}</div>`;
@@ -903,12 +967,32 @@ function podiumHTML(big){
   const l=podioResolver().ordem.slice(0,3), h=big?[240,175,125]:[150,110,80], cor=["#F2C65A","#C9CCD6","#D9895B"], md=["🥇","🥈","🥉"], a=st.fresh.podio>Date.now()?"growup":"";
   return `<div class="podium" style="${big?"gap:28px":""}">${[1,0,2].map(i=>{ const x=l[i]; if(!x) return ""; return `<button class="pcol" style="${big?"max-width:320px":""}" onclick="verPalpites('${x.id}')"><div style="font-size:${big?60:26}px">${md[i]}</div>${av(x.id,i===0?(big?170:76):(big?130:58))}<div style="font-weight:800;font-size:${big?40:15}px">${esc(nomeDe(x.id))}</div><div class="small" style="${big?"font-size:26px":""}">${x.n} acerto${x.n===1?"":"s"}</div><div class="pbar ${a}" style="height:${h[i]}px;background:${cor[i]};${big?"font-size:64px":""}">${i+1}º</div></button>` }).join("")}</div>`;
 }
+/* v2.5: destaques e "o que a galera achou" só existem depois da última revelação */
+function destaques(){
+  if(!tudoRevelado()) return [];
+  const l=st.revs.map(r=>{ const v={}; st.parts.forEach(u=>{ if(u.id===r.quem) return; const x=palpDe(u.id)[r.quem]; if(x&&P(x)) v[x]=(v[x]||0)+1 }); return {...r,v,ac:v[r.tirou]||0} });
+  const mx=Math.max(...l.map(x=>x.ac)), mn=Math.min(...l.map(x=>x.ac)), out=[], pes=n=>`${n} ${n===1?"pessoa":"pessoas"}`, juntos=a=>a.slice(0,3).map(x=>`<b>${esc(nomeDe(x.quem))}</b>`).join(", ").replace(/, ([^,]*)$/," e $1")+(a.length>3?` e mais ${a.length-3}`:"");
+  if(mx>0){ const a=l.filter(x=>x.ac===mx); out.push({e:"🔮",t:a.length>1?"Os mais previsíveis":"O mais previsível",ids:a.map(x=>x.quem),d:`${juntos(a)}: ${pes(mx)} ${mx===1?"acertou":"acertaram"} quem ${a.length>1?"cada um":"foi que"} tirou.`}) }
+  if(mn<mx){ const a=l.filter(x=>x.ac===mn); out.push({e:"🕵️",t:"O mistério da noite",ids:a.map(x=>x.quem),d:mn===0?`Ninguém acertou quem ${juntos(a)} ${a.length>1?"tiraram":"tirou"}.`:`Só ${pes(mn)} ${mn===1?"acertou":"acertaram"} quem ${juntos(a)} ${a.length>1?"tiraram":"tirou"}.`}) }
+  let er=null; l.forEach(x=>Object.entries(x.v).forEach(([q,n])=>{ if(q!==x.tirou&&n>1&&(!er||n>er.n)) er={n,q,r:x} }));
+  if(er) out.push({e:"🙈",t:"O engano coletivo",ids:[er.r.quem,er.q],d:`${pes(er.n)} juravam que <b>${esc(nomeDe(er.r.quem))}</b> tinha tirado <b>${esc(nomeDe(er.q))}</b>. Era <b>${esc(nomeDe(er.r.tirou))}</b>!`});
+  const so=l.filter(x=>x.ac===1&&mn!==1)[0]; if(so){ const u=st.parts.find(u=>u.id!==so.quem&&palpDe(u.id)[so.quem]===so.tirou); out.push({e:"🎯",t:"Só um sabia",ids:[u.id],d:`Só <b>${esc(u.nome)}</b> acertou que <b>${esc(nomeDe(so.quem))}</b> tirou <b>${esc(nomeDe(so.tirou))}</b>.`}) }
+  return out;
+}
+function destaquesHTML(){ const l=destaques(); return l.length?`<section class="mt16"><div class="eyebrow" style="margin-bottom:10px">Destaques da noite</div><div class="dests">${l.map(x=>`<div class="card"><div style="font-size:28px">${x.e}</div><b>${x.t}</b><div class="row mt8" style="gap:6px">${x.ids.slice(0,3).map(i=>av(i,34)).join("")}</div><p class="small mt8">${x.d}</p></div>`).join("")}</div></section>`:"" }
+function galeraHTML(){
+  if(!tudoRevelado()) return "";
+  return `<details class="card mt12"><summary class="row" style="justify-content:space-between"><span>O que a galera achou</span><span class="chip">ver</span></summary>${st.revs.map(r=>{ const v={}; let tot=0; st.parts.forEach(u=>{ if(u.id===r.quem) return; const x=palpDe(u.id)[r.quem]; if(x&&P(x)){ v[x]=(v[x]||0)+1; tot++ } });
+    const top=Object.entries(v).sort((a,b)=>b[1]-a[1]).slice(0,3); if(!top.some(([x])=>x===r.tirou)) top.push([r.tirou,v[r.tirou]||0]);
+    return `<div class="gal"><div class="row">${av(r.quem,34)}<div class="grow"><b>${esc(nomeDe(r.quem))}</b> tirou <b style="color:var(--gold)">${esc(nomeDe(r.tirou))}</b></div></div>${top.map(([x,n])=>`<div class="bar ${x===r.tirou?"ok":""}"><span>${x===r.tirou?"✓ ":""}${esc(nomeDe(x))}</span><i><u style="width:${tot?n/tot*100:0}%"></u></i><b class="num">${n}</b></div>`).join("")}</div>` }).join("")}</details>`;
+}
+function tvDestaques(){ const l=destaques(); if(!l.length||podioResolver().pend) return tudoRevelado()?tvPodio():tvRevel(); return tvHead('<span class="chip warn">Amigo secreto</span>')+`<div class="t-h" style="margin-top:26px">Destaques da noite</div><div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:22px;min-height:0">${l.map(x=>`<div class="card" style="display:flex;gap:26px;align-items:center;padding:24px 30px;min-width:0"><div class="center" style="flex-shrink:0">${av(x.ids[0],120)}</div><div style="min-width:0"><div class="t-h" style="font-size:36px">${x.e} ${x.t}</div><div class="t-s" style="margin-top:10px;color:var(--txt)">${x.d}</div></div></div>`).join("")}</div>` }
 function palpitesDeHTML(id){
   const p=P(id); if(!p) return `<p class="sub">Participante não encontrado.</p>`;
-  const m=palpDe(id); let ac=0;
+  const m=palpDe(id), pr=st.revs.find(r=>r.quem===id); let ac=pr&&pr.disse?1:0;
   const linhas=alvosDe(id).map(a=>{ const real=st.revs.find(r=>r.quem===a), chute=m[a], certo=real&&chute===real.tirou; if(certo) ac++;
     return `<div class="it">${av(a,34)}<div class="grow"><div style="font-weight:700">${esc(nomeDe(a))} tirou <span style="color:var(--gold)">${real?esc(nomeDe(real.tirou)):"?"}</span></div><div class="small">Palpite: ${chute?esc(nomeDe(chute)):"não respondeu"}</div></div>${real?(certo?'<span class="chip ok">acertou</span>':'<span class="chip bad">errou</span>'):'<span class="chip">?</span>'}</div>` }).join("");
-  return `<div class="row">${av(p,56)}<div class="grow"><div class="h2">Palpites de ${esc(p.nome)}</div><div class="small">${ac} acerto${ac===1?"":"s"}</div></div></div><div class="list mt12">${linhas}</div>`;
+  return `<div class="row">${av(p,56)}<div class="grow"><div class="h2">Palpites de ${esc(p.nome)}</div><div class="small">${ac} acerto${ac===1?"":"s"}</div></div></div><div class="list mt12">${proprioHTML(id,pr)}${linhas}</div>`;
 }
 function verPalpites(id){
   if(!tudoRevelado()){ toast("Os palpites de cada um aparecem depois da última revelação."); return }
@@ -921,7 +1005,7 @@ function bingoTab(){
   const b=B(), m=me();
   if(b.fase==="montagem") return montagemHTML();
   if(b.fase==="fim") return fimBingoHTML();
-  if(b.fase!=="jogo") return `<div class="card center"><div class="h2">O bingo ainda não começou</div><p class="sub mt8">Aguarde o organizador abrir a montagem.</p></div>`+ganhadoresHTML(false);
+  if(b.fase!=="jogo") return `<div class="card center"><div class="h2">${b.rodada?"Bingo em pausa":"Nenhum bingo rolando agora"}</div><p class="sub mt8">${b.rodada?"Suas cartelas estão guardadas. Quando o organizador retomar, a tela muda sozinha.":"Quando o organizador abrir o bingo, você monta sua cartela aqui."}</p></div>`+ganhadoresHTML(false);
   const ult=b.sorteados[b.sorteados.length-1], nc=nCartelas(b.rodada), cs=cartasDe(m.id,b.rodada).slice(0,nc), dq=desclass(m.id,b.rodada,b.premio), pm=meuPedido();
   if(st.cTab>=cs.length) st.cTab=0;
   const auto=b.modoSorteio==="auto";
@@ -929,51 +1013,51 @@ function bingoTab(){
   if(b.pendente) chipAuto=`<span class="chip warn">🎡 empate · roleta</span>`;
   else if(auto&&b.pausado) chipAuto=`<span class="chip">⏸️ pausado</span>`;
   else if(auto&&ult) chipAuto=`<span class="chip info">próximo em <b class="jan num">${segJanela()}</b>s</span>`;
-  let h=`<div class="bhead ${st.bolaNova?"newnum":""}" aria-live="polite" aria-atomic="true"><div class="ball num ${st.bolaNova?"new":""}" aria-label="Número da vez: ${ult??"nenhum"}">${ult??"–"}</div><div class="grow"><div class="row wrap" style="gap:6px"><span class="chip warn">${ic("trophy",14)} ${PREMIOS[b.premio].n}</span>${chipAuto}</div><div class="small mt8">${ult?"Número da vez · fique de olho!":"Aguardando o primeiro número…"}</div></div><button class="iconbtn" onclick="regras()" aria-label="Regras dos prêmios">?</button></div>`;
-  if(st.banner&&Date.now()<st.bannerAte) h+=`<div class="card ok mt12 row" role="status">${av(st.banner.uid,40)}<div class="grow"><b>${esc(nomeDe(st.banner.uid))} ganhou!</b><div class="small">${esc(PREMIOS[st.banner.premio].n)} · ${esc(PREMIOS[st.banner.premio].p)}</div></div></div>`;
+  let h=`<div class="bhead ${st.bolaNova?"newnum":""}" aria-live="polite" aria-atomic="true"><div class="ball num ${st.bolaNova?"new":""}" aria-label="Número da vez: ${ult??"nenhum"}">${ult??"–"}</div><div class="grow"><div class="row wrap" style="gap:6px"><span class="chip warn">${ic("trophy",14)} ${prem(b.premio,b.formato).n}</span>${chipAuto}</div><div class="small mt8">${ult?"Número da vez · fique de olho!":"Aguardando o primeiro número…"}</div></div><button class="iconbtn" onclick="regras()" aria-label="Regras dos prêmios">?</button></div>`;
+  if(st.banner&&Date.now()<st.bannerAte) h+=`<div class="card ok mt12 row" role="status">${av(st.banner.uid,40)}<div class="grow"><b>${esc(nomeDe(st.banner.uid))} ganhou!</b><div class="small">${esc(prem(st.banner.premio,st.banner.formato).n)} · ${esc(prem(st.banner.premio,st.banner.formato).p)}</div></div></div>`;
   h+=cs.length>1?`<div class="ctabs" role="tablist">${cs.map((c,i)=>`<button role="tab" aria-selected="${st.cTab===i}" class="${st.cTab===i?"on":""}" onclick="st.cTab=${i};render(true)">Cartela ${i+1} <span style="font-weight:600;opacity:.75">· ${(c.marcados||[]).length} marcados</span></button>`).join("")}</div>`:'<div style="height:12px"></div>';
   h+=cs[st.cTab]?cartelaHTML(cs[st.cTab],"jogo"):`<div class="card small">Sua cartela ainda está chegando…</div>`;
   h+=`<p class="small center mt12">Toque para marcar ou desmarcar. A ⭐ vale para as linhas.</p>`;
   if(dq){ const inv=st.pedidos.filter(p=>p.uid===m.id&&p.rodada===b.rodada&&p.premio===b.premio&&!p.valido).sort((a,c)=>(c.em||0)-(a.em||0))[0];
-    h+=`<div class="card bad mt12"><b>Bingo inválido: ${esc((inv&&inv.motivo)||"o pedido não estava certo").replace(/^conferência do organizador: /,"")}.</b><div class="small" style="color:#ffd2d2">Você fica fora até alguém ganhar a ${PREMIOS[b.premio].n}. Continue marcando: você volta a concorrer no próximo prêmio.</div></div>` }
+    h+=`<div class="card bad mt12"><b>Bingo inválido: ${esc((inv&&inv.motivo)||"o pedido não estava certo").replace(/^conferência do organizador: /,"")}.</b><div class="small" style="color:#ffd2d2">Você fica fora até alguém ganhar a ${prem(b.premio,b.formato).n}. Continue marcando: você volta a concorrer no próximo prêmio.</div></div>` }
   return h+ganhadoresHTML(false);
 }
 function cartelaHTML(c,modo){
-  const n=numsDe(c), mk=new Set(c.marcados||[]);
+  const n=numsDe(c), mk=new Set(c.marcados||[]), f=fmt(B().formato), al=i=>f&&f.idx.includes(i)?"alvo":"";
   return `<div class="grid5" role="grid" aria-label="Cartela ${c.k+1}">${n.map((x,i)=>{
     if(i===CENTRO) return `<div class="cel star" aria-label="Estrela, casa bônus">★</div>`;
-    if(modo==="jogo") return x==null?`<div class="cel empty">–</div>`:`<button class="cel num ${mk.has(x)?"mk":""}" aria-pressed="${mk.has(x)}" onclick="marcarNum(${c.k},${x})">${x}</button>`;
+    if(modo==="jogo") return x==null?`<div class="cel empty">–</div>`:`<button class="cel num ${mk.has(x)?"mk":""} ${al(i)}" aria-pressed="${mk.has(x)}" onclick="marcarNum(${c.k},${x})">${x}</button>`;
     const ed=st.edit&&st.edit.k===c.k&&st.edit.i===i;
-    return `<button class="cel num ${x==null?"empty":""} ${ed?"edit":""}" onclick="editarCel(${c.k},${i})" aria-label="${x==null?"Casa vazia, escolher número":"Número "+x+", trocar"}">${x??"+"}</button>`;
+    return `<button class="cel num ${x==null?"empty":""} ${ed?"edit":""} ${al(i)}" onclick="editarCel(${c.k},${i})" aria-label="${x==null?"Casa vazia, escolher número":"Número "+x+", trocar"}">${x??"+"}</button>`;
   }).join("")}</div>`;
 }
 function regras(){
   const b=B();
-  openSheet(`<div class="h2">Prêmios da rodada ${b.rodada}</div><div class="list mt12">${PREMIOS.map((p,i)=>`<div class="it"><span class="chip ${i===b.premio?"warn":i<b.premio?"ok":""}">${i<b.premio?"já saiu":i===b.premio?"valendo":"depois"}</span><div class="grow"><b>${p.n}</b> · ${p.p}<div class="small">${REGRAS[i]}</div></div></div>`).join("")}</div><div class="card warn mt12 small">A cartela nunca é marcada sozinha: toque nos números que saírem. Pediu bingo e não estava certo? Você fica fora até alguém ganhar aquele prêmio. Empates são decididos na roleta.</div><button class="btn block mt16" onclick="closeSheet()">Entendi</button>`);
+  openSheet(`<div class="h2">Prêmios da rodada ${b.rodada}</div><div class="list mt12">${fmt(b.formato)?`<div class="it"><span class="chip warn">valendo</span><div class="grow"><b>${prem(2,b.formato).n}</b> · ${prem(2,b.formato).p}<div class="small">${regra(2,b.formato)}</div></div></div>`:PREMIOS.map((p,i)=>`<div class="it"><span class="chip ${i===b.premio?"warn":i<b.premio?"ok":""}">${i<b.premio?"já saiu":i===b.premio?"valendo":"depois"}</span><div class="grow"><b>${p.n}</b> · ${p.p}<div class="small">${REGRAS[i]}</div></div></div>`).join("")}</div><div class="card warn mt12 small">A cartela nunca é marcada sozinha: toque nos números que saírem. Pediu bingo e não estava certo? Você fica fora até alguém ganhar aquele prêmio. Empates são decididos na roleta.</div><button class="btn block mt16" onclick="closeSheet()">Entendi</button>`);
 }
 function ganhadoresHTML(open){
   const v=B().vencedores; if(!v.length) return "";
-  return `<details class="card mt12" ${open?"open":""}><summary class="row" style="justify-content:space-between">${ic("trophy",18)}<span class="grow">Ganhadores</span><span class="chip">${v.length}</span></summary><div class="list mt8">${v.map(x=>`<div class="it">${av(x.uid,30)}<span class="grow" style="font-weight:650">${esc(nomeDe(x.uid))}${x.uid===st.user?" (você)":""}</span><span class="small">Rodada ${x.rodada} · ${PREMIOS[x.premio].n}</span></div>`).join("")}</div></details>`;
+  return `<details class="card mt12" ${open?"open":""}><summary class="row" style="justify-content:space-between">${ic("trophy",18)}<span class="grow">Ganhadores</span><span class="chip">${v.length}</span></summary><div class="list mt8">${v.map(x=>`<div class="it">${av(x.uid,30)}<span class="grow" style="font-weight:650">${esc(nomeDe(x.uid))}${x.uid===st.user?" (você)":""}</span><span class="small">Rodada ${x.rodada} · ${prem(x.premio,x.formato).n}</span></div>`).join("")}</div></details>`;
 }
 function bingoFab(){
   const b=B(), m=me(); if(b.fase!=="jogo"||!m) return "";
   const sc=(c,ico,t,d,extra="")=>`<div class="statusc ${c}" role="status">${ico}<div class="grow"><b>${t}</b><div class="small" style="color:inherit;opacity:.85">${d}</div>${extra}</div></div>`;
   const cnt=b.sorteados.length, p=meuPedido(), ult=b.vencedores[b.vencedores.length-1];
   let h;
-  if(ult&&ult.uid===m.id&&ult.rodada===b.rodada&&st.ackVenc!==ult.em&&Date.now()-ult.em<120000) h=sc("ok",ic("trophy",24),`Você ganhou: ${PREMIOS[ult.premio].n}! 🎉`,`Agora valendo: ${PREMIOS[b.premio].n}.`,`<button class="btn sm pri mt8" onclick="st.ackVenc=${ult.em};render(true)">Continuar jogando</button>`);
+  if(ult&&ult.uid===m.id&&ult.rodada===b.rodada&&st.ackVenc!==ult.em&&Date.now()-ult.em<120000) h=sc("ok",ic("trophy",24),`Você ganhou: ${prem(ult.premio,ult.formato).n}! 🎉`,`Agora valendo: ${prem(b.premio,b.formato).n}.`,`<button class="btn sm pri mt8" onclick="st.ackVenc=${ult.em};render(true)">Continuar jogando</button>`);
   else if(b.pendente&&b.pendente.candidatos.includes(m.id)) h=sc("warn","🎡","Empate! A roleta decide","Você está na disputa deste prêmio.");
-  else if(p&&!p.valido) h=sc("bad",ic("x",24),"Bingo inválido",`${esc(p.motivo.replace(/^conferência do organizador: /,""))}. Você volta quando alguém ganhar a ${PREMIOS[b.premio].n}.`);
+  else if(p&&!p.valido) h=sc("bad",ic("x",24),"Bingo inválido",`${esc(p.motivo.replace(/^conferência do organizador: /,""))}. Você volta quando alguém ganhar a ${prem(b.premio,b.formato).n}.`);
   else if(p&&(String(p.id).startsWith("tmp")||st.pedPend.has(p.id))&&p.janela===cnt) h=sc(st.online?"info":"warn",st.online?'<span class="spin"></span>':ic("wifiOff",24),st.online?"Enviando seu pedido…":"Pedido guardado — sem internet",st.online?"Só um instante.":"Enviamos assim que a conexão voltar, se este número ainda estiver valendo.");
   else if(p&&p.valido&&!p.conferido&&p.janela===cnt&&janelaAberta()) h=sc("info",'<span class="spin"></span>',`Pedido registrado às ${hora(p.em)}`,"O organizador confere sua cartela antes do próximo número.");
   else if(p&&p.valido&&!p.conferido&&p.janela<cnt&&st.ackExp!==p.id) h=sc("warn",ic("x",24),"Pedido não valeu","Chegou depois do número seguinte. Você NÃO foi desclassificado.",`<button class="btn sm mt8" onclick="st.ackExp='${p.id}';render(true)">Entendi</button>`);
   else if(!cnt) h=sc("info","⏳","Aguardando o primeiro número","O botão BINGO aparece quando os números começarem a sair.");
   else if(!janelaAberta()) h=sc("info","⏳","Aguarde o próximo número","");
-  else h=`<button class="bingo-btn" onclick="confirmarBingo()">BINGO! <span style="font-size:14px;font-weight:700;letter-spacing:0;opacity:.9">· ${PREMIOS[b.premio].n}</span></button>`;
+  else h=`<button class="bingo-btn" onclick="confirmarBingo()">BINGO! <span style="font-size:14px;font-weight:700;letter-spacing:0;opacity:.9">· ${prem(b.premio,b.formato).n}</span></button>`;
   return `<div class="fab">${h}</div>`;
 }
 function confirmarBingo(){
   const b=B();
-  openSheet(`<div class="eyebrow">Pedir bingo</div><h2 class="h1 mt8">${PREMIOS[b.premio].n}?</h2><p class="sub mt8">${REGRAS[b.premio]}</p><div class="card warn mt12 small">Confira se os números estão <b>marcados</b> na cartela. Se não estiver certo, você fica fora até alguém ganhar este prêmio.</div><div class="row mt16"><button class="btn grow" onclick="closeSheet()">Voltar</button><button class="btn live grow lg" onclick="sheetOk()">Sim, BINGO!</button></div>`);
+  openSheet(`<div class="eyebrow">Pedir bingo</div><h2 class="h1 mt8">${prem(b.premio,b.formato).n}?</h2><p class="sub mt8">${regra(b.premio,b.formato)}</p><div class="card warn mt12 small">Confira se os números estão <b>marcados</b> na cartela. Se não estiver certo, você fica fora até alguém ganhar este prêmio.</div><div class="row mt16"><button class="btn grow" onclick="closeSheet()">Voltar</button><button class="btn live grow lg" onclick="sheetOk()">Sim, BINGO!</button></div>`);
   sheetOkFn=pedirBingo;
 }
 async function pedirBingo(){
@@ -1007,7 +1091,7 @@ function montagemHTML(){
   const b=B(), m=me(), nc=nCartelas(b.rodada); if(st.cTab>=nc) st.cTab=0;
   const cs=Array.from({length:nc},(_,k)=>cartasDe(m.id,b.rodada).find(c=>c.k===k)||{id:cartaId(m.id,b.rodada,k),k,nums:Array(25).fill(null),marcados:[]});
   const c=cs[st.cTab], falta=24-numsDe(c).filter(x=>x!=null).length, pronta=prontas(m.id,b.rodada);
-  return `<div class="eyebrow">Bingo · Rodada ${b.rodada}${b.rodada>2?" (extra)":""}</div><h1 class="h1 mt8">Monte ${nc>1?"suas 2 cartelas":"sua cartela"}</h1><p class="sub mt8">24 números de 1 a 90 em cada cartela. A ⭐ do meio é bônus.</p>
+  return `<div class="eyebrow">Bingo · Rodada ${b.rodada}${b.rodada>2?" (extra)":""}</div><h1 class="h1 mt8">Monte ${nc>1?"suas 2 cartelas":"sua cartela"}</h1><p class="sub mt8">24 números de 1 a 90 em cada cartela. A ⭐ do meio é bônus.</p>${fmt(b.formato)?`<div class="card warn mt12 small"><b>Rodada especial: ${prem(2,b.formato).n}.</b> Valem as casas com contorno dourado.</div>`:""}
   ${nc>1?`<div class="ctabs" role="tablist">${cs.map((x,i)=>{ const f=24-numsDe(x).filter(v=>v!=null).length; return `<button role="tab" aria-selected="${st.cTab===i}" class="${st.cTab===i?"on":""}" onclick="st.cTab=${i};render(true)">Cartela ${i+1} ${f?`<span class="chip" style="padding:2px 7px">faltam ${f}</span>`:'<span class="chip ok" style="padding:2px 7px">✓ pronta</span>'}</button>` }).join("")}</div>`:`<div class="row mt12" style="margin-bottom:10px">${falta?`<span class="chip">faltam ${falta}</span>`:'<span class="chip ok">✓ pronta</span>'}</div>`}
   ${cartelaHTML(c,"edit")}
   <div class="row wrap mt12" style="gap:8px"><button class="btn grow" onclick="completar(${st.cTab})" ${falta?"":"disabled"}>${ic("dice",18)} Completar o resto</button><button class="btn" onclick="gerarNova(${st.cTab})">Nova aleatória</button><button class="btn ghost" onclick="limparCartela(${st.cTab})">Limpar</button></div>
@@ -1035,7 +1119,7 @@ function gerarAleatoria(){ const pool=embaralha(Array.from({length:90},(_,i)=>i+
 function completar(k){ if(B().fase!=="montagem") return; const n=numsDe(cartaMinha(k)), us=new Set(n.filter(x=>x!=null)), pool=embaralha(Array.from({length:90},(_,i)=>i+1).filter(x=>!us.has(x))); const novo=n.map((x,i)=>i===CENTRO?null:(x??pool.pop())); salvarCartela(k,novo,[]); toast(`Cartela ${k+1} completa`,"ok") }
 function gerarNova(k){ if(B().fase!=="montagem") return; const tem=numsDe(cartaMinha(k)).some(x=>x!=null); const f=()=>salvarCartela(k,gerarAleatoria(),[]); if(tem){ confirmar({t:"Gerar uma cartela nova?",d:"Os números atuais desta cartela serão trocados por outros aleatórios.",ok:"Gerar nova",fn:f}); return } f() }
 function limparCartela(k){ if(B().fase!=="montagem") return; confirmar({t:`Limpar a cartela ${k+1}?`,d:"Todos os números escolhidos nela serão apagados.",ok:"Limpar",perigo:true,fn:()=>salvarCartela(k,Array(25).fill(null),[])}) }
-function fimBingoHTML(){ const b=B(); return `<div class="stage"><div style="font-size:52px">🏁</div><h1 class="h1 mt8">Rodada ${b.rodada} encerrada!</h1><p class="sub mt8">${b.rodada===1?"Aguarde o organizador abrir a Rodada 2 (2 cartelas).":"Obrigado por jogar! Se rolar uma rodada extra, ela aparece aqui."}</p></div>`+ganhadoresHTML(true) }
+function fimBingoHTML(){ const b=B(); return `<div class="stage"><div style="font-size:52px">🏁</div><h1 class="h1 mt8">Rodada ${b.rodada} encerrada!</h1><p class="sub mt8">${b.rodada===1?"Se tiver Rodada 2, são 2 cartelas por pessoa.":"Obrigado por jogar! Se rolar uma rodada extra, ela aparece aqui."}</p></div>`+ganhadoresHTML(true) }
 
 /* ---------- instalar app ---------- */
 let pedidoInstalar=null;
@@ -1055,7 +1139,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:") navigator.service
 st.pedPend=new Set(); st.ackVenc=null; st.ackExp=null; st.convidado=false; st.err="";
 
 /* ================= ORGANIZADOR ================= */
-const ADM=[["geral","chart","Visão geral"],["pessoas","users","Participantes"],["amigo","gift","Amigo secreto"],["bingo","grid","Bingo"],["telao","tv","Telão"],["ajustes","gear","Ajustes"]];
+const ADM=[["geral","chart","Início"],["pessoas","users","Pessoas"],["amigo","gift","Amigo secreto"],["bingo","grid","Bingo"],["telao","tv","Telão"],["ajustes","gear","Ajustes"]];
 function adminLoginHTML(){
   const c=C();
   if(!c.adminHash) return `<div class="phone semnav"><div class="center" style="padding-top:20px">${logo(64)}<h1 class="h1 mt16">Criar PIN do organizador</h1><p class="sub mt8">Primeiro acesso: escolha um PIN de 4 números. Ele protege esta área.</p></div>
@@ -1069,32 +1153,89 @@ function adminLoginHTML(){
 function admHTML(){
   const titulo=st.aoVivo?"Conduzindo ao vivo":ADM.find(a=>a[0]===st.admTab)[2];
   const body=st.aoVivo?aoVivoHTML():{geral:admGeral,pessoas:admPessoas,amigo:admAmigo,bingo:admBingo,telao:admTelao,ajustes:admAjustes}[st.admTab]();
-  return `<div class="adm ${st.aoVivo?"live":""}"><nav class="side" aria-label="Seções do painel"><div class="sh">${logo(34)}<span>Central de comando</span></div>${ADM.map(([k,i,l])=>`<button class="${st.admTab===k?"on":""}" ${st.admTab===k?'aria-current="page"':""} onclick="st.admTab='${k}';render(true);scrollTo(0,0)">${ic(i,20)} ${l}</button>`).join("")}<a href="#/telao" target="_blank" rel="noopener">${ic("max",20)} Abrir telão</a><a href="#/">${ic("phone",20)} Ver o app</a><button onclick="sairAdmin()">${ic("x",20)} Sair</button></nav>
+  return `<div class="adm ${st.aoVivo?"live":""}"><nav class="side" aria-label="Seções do painel"><div class="sh">${logo(34)}<span>Central de comando</span></div>${ADM.map(([k,i,l])=>`<button class="${st.admTab===k?"on":""}" ${st.admTab===k?'aria-current="page"':""} onclick="st.admTab='${k}';render(true);scrollTo(0,0)">${ic(i,20)} ${l}</button>`).join("")}<a class="xl" href="#/telao" target="_blank" rel="noopener">${ic("max",20)} Abrir telão</a><a class="xl" href="#/">${ic("phone",20)} Ver o app</a><button class="xl" onclick="sairAdmin()">${ic("x",20)} Sair</button></nav>
   <main class="main"><div class="admtop"><div><div class="eyebrow">${st.aoVivo?'<span class="chip live"><span class="dot blink"></span> MODO AO VIVO</span>':"Organizador"}</div><h1 class="h1 mt8">${titulo}</h1></div><button class="tgl ${st.aoVivo?"on":""}" role="switch" aria-checked="${st.aoVivo}" onclick="st.aoVivo=!st.aoVivo;render(true);scrollTo(0,0)"><i></i> Modo ao vivo</button></div>
   ${st.online?"":`<div class="netbar">${ic("wifiOff",20)}<div><b>Sem internet neste aparelho</b><div class="small" style="color:#ffd2d2">As ações do painel ficam bloqueadas até a conexão voltar.</div></div></div>`}
   ${body}</main></div>`;
 }
-function acaoCard(a){ return `<section class="card hi"><div class="eyebrow">Próxima ação · ${a.eb}</div><h2 class="h1 mt8">${a.t}</h2><p class="sub mt8">${a.d}</p>${a.btn?`<div class="row wrap mt16" style="gap:10px">${a.btn}</div>`:""}</section>` }
-function proxAcao(){
-  const b=B(), k=st.revs.length, n=N(), pend=podioResolver().pend;
+function acaoCard(a){ return `<section class="card hi"><div class="eyebrow">${a.eb}</div>${a.topo||""}<h2 class="h1 mt8">${a.t}</h2><p class="sub mt8">${a.d}</p>${a.btn?`<div class="row wrap mt16" style="gap:10px">${a.btn}</div>`:""}</section>` }
+function proxAcao(){ return proxAmigo() }
+function proxAmigo(){
+  const k=st.revs.length, n=N(), pend=podioResolver().pend;
   if(!n) return {eb:"Preparação",t:"Cadastre os participantes",d:"Adicione o nome de todo mundo e mande o convite com o PIN de cada um.",btn:`<button class="btn pri lg" onclick="st.admTab='pessoas';st.aoVivo=false;render(true)">Ir para Participantes</button>`};
-  if(!trav()) return {eb:"Palpites abertos",t:`${nCompletos()} de ${n} já palpitaram`,d:`Os palpites fecham sozinhos no prazo (${prazoTxt()}). Se todos terminaram, dá para encerrar antes.`,btn:`<button class="btn live lg" onclick="encerrar()">${ic("lock",18)} Encerrar palpites agora</button><button class="btn lg" onclick="lembrarPendentes()">${ic("copy",18)} Lembrar pendentes</button>`};
-  if(b.rodada===0&&(k<n||st.fase==="suspense")) return {eb:"Revelação ao vivo",t:k?`Lançar a revelação ${k+1} de ${n}`:"Começar a revelação",d:"Escolha quem revela e quem essa pessoa tirou. Aparece no telão e nos celulares com suspense.",btn:`<button class="btn live lg" onclick="st.admTab='amigo';st.aoVivo=false;render(true)">Escolher o próximo par</button>`};
-  if(b.rodada===0&&pend) return {eb:"Desempate",t:`Empate no ${pend.pos}º lugar`,d:`${pend.candidatos.map(id=>esc(nomeDe(id))).join(" e ")} empataram. A roleta decide, e o resultado aparece no telão.`,btn:`<button class="btn pri lg" onclick="girarPodio()">🎡 Girar a roleta</button>`};
-  if(b.rodada===0) return {eb:"Pódio definido",t:"Próximo: Bingo · Rodada 1",d:"Abra a montagem: cada pessoa monta 1 cartela.",btn:`<button class="btn pri lg" onclick="abrirMontagem(1)">Abrir montagem da Rodada 1</button>`};
-  if(b.fase==="montagem") return {eb:`Bingo · Rodada ${b.rodada}`,t:`${st.parts.filter(p=>prontas(p.id,b.rodada)).length} de ${n} com cartelas prontas`,d:"Quem não terminar recebe números aleatórios quando a rodada começar.",btn:`<button class="btn live lg" onclick="comecarRodada()">${ic("play",18)} Começar a rodada</button>`};
+  if(!trav()) return {eb:"Palpites abertos",t:`${nCompletos()} de ${n} já palpitaram`,d:`${C().modo==="aberto"?"Os palpites ficam abertos até você encerrar.":`Os palpites fecham sozinhos no prazo (${prazoTxt()}).`} Se todos terminaram, dá para encerrar antes.`,btn:`<button class="btn live lg" onclick="encerrar()">${ic("lock",18)} Encerrar palpites agora</button><button class="btn lg" onclick="lembrarPendentes()">${ic("copy",18)} Lembrar pendentes</button>`};
+  if(k<n||st.fase==="suspense") return {eb:"Revelação ao vivo",t:k?`Lançar a revelação ${k+1} de ${n}`:"Começar a revelação",d:"Escolha quem revela e quem essa pessoa tirou. Aparece no telão e nos celulares com suspense.",btn:`<button class="btn live lg" onclick="st.admTab='amigo';st.aoVivo=false;render(true)">Escolher o próximo par</button>`};
+  if(pend) return {eb:"Desempate",t:`Empate no ${pend.pos}º lugar`,d:`${pend.candidatos.map(id=>esc(nomeDe(id))).join(" e ")} empataram. A roleta decide, e o resultado aparece no telão.`,btn:`<button class="btn pri lg" onclick="girarPodio()">🎡 Girar a roleta</button>`};
+  return {eb:"Encerrado",t:"Pódio definido 🏆",d:"O amigo secreto terminou. Dá para rever tudo na aba Amigo secreto.",btn:`<button class="btn pri" onclick="setCena('destaques')">Destaques no telão</button><button class="btn" onclick="setCena('podio')">Pódio no telão</button><button class="btn" onclick="setCena('fim')">Agradecimento no telão</button>`};
+}
+function btnProxRodada(){
+  const r=B().rodada+1;
+  if(r<=2) return `<button class="btn pri lg" onclick="abrirMontagem(${r})">Abrir montagem da Rodada ${r}</button>`;
+  const f=st.fmtSel||"normal";
+  return `<div style="width:100%"><div class="small" style="margin-bottom:8px">Rodada extra: o que vale?</div><div class="seg" role="group" aria-label="O que vale na rodada extra">${Object.entries(FORMATOS).map(([k,x])=>`<button class="${f===k?"on":""}" aria-pressed="${f===k}" onclick="st.fmtSel='${k}';render(true)">${x.l}</button>`).join("")}</div><p class="small mt8">${f==="normal"?"Os 3 prêmios de sempre: 1ª linha, 2ª linha e cartela cheia.":FORMATOS[f].r+" Um prêmio só, rodada mais rápida."}</p></div><button class="btn pri lg" onclick="abrirMontagem(${r},1,'${f}')">1 cartela</button><button class="btn pri lg" onclick="abrirMontagem(${r},2,'${f}')">2 cartelas</button>`;
+}
+function proxBingo(){
+  const b=B(), n=N();
+  if(!n) return {eb:"Bingo",t:"Cadastre os participantes primeiro",d:"O bingo usa a mesma lista de pessoas."};
+  if(b.fase==="parado"){
+    if(!b.rodada) return {eb:"Bingo",t:"Pronto para começar quando quiser",d:"Não depende do amigo secreto: dá para jogar antes, no meio ou depois. Na Rodada 1 cada pessoa monta 1 cartela.",btn:btnProxRodada()};
+    if(b.voltaPara) return {eb:`Bingo guardado · Rodada ${b.rodada}`,t:"A rodada parou no meio",d:b.voltaPara==="jogo"?`${b.sorteados.length} números já tinham saído. Cartelas, marcações e ganhadores estão guardados.`:"As cartelas que o pessoal montou estão guardadas.",btn:`<button class="btn live lg" onclick="retomarBingo()">${ic("play",18)} Retomar de onde parou</button>${b.voltaPara==="jogo"?`<button class="btn lg" onclick="refazerRodada()">${ic("undo",18)} Refazer a rodada ${b.rodada}</button>`:""}<div style="width:100%;height:1px;background:var(--line2)"></div>${btnProxRodada()}`};
+    return {eb:"Bingo encerrado",t:`${b.rodada} rodada${b.rodada>1?"s":""} jogada${b.rodada>1?"s":""}`,d:"Os ganhadores continuam guardados. Quer jogar mais?",btn:btnProxRodada()};
+  }
+  if(b.fase==="montagem") return {eb:`Bingo · Rodada ${b.rodada}`,t:`${st.parts.filter(p=>prontas(p.id,b.rodada)).length} de ${n} com cartelas prontas`,d:"Quem não terminar recebe números aleatórios quando a rodada começar.",btn:`<button class="btn live lg" onclick="comecarRodada()">${ic("play",18)} Começar a rodada</button>${btnEncerrarBingo()}`};
   if(b.fase==="jogo"){
     if(b.pendente) return {eb:"Desempate do bingo",t:`Empate: ${b.pendente.candidatos.map(id=>esc(nomeDe(id))).join(" × ")}`,d:"A roleta decide quem leva o prêmio.",btn:`<button class="btn pri lg" onclick="girarBingo()">🎡 Girar a roleta</button>`};
-    return {eb:`Bingo · valendo ${PREMIOS[b.premio].n}`,t:`Número da vez: ${b.sorteados[b.sorteados.length-1]??"–"}`,d:`${b.sorteados.length} números sorteados. ${b.modoSorteio==="auto"?"Sorteio automático.":"Sorteio manual."}`,btn:`<button class="btn live lg" onclick="st.admTab='bingo';st.aoVivo=false;render(true)">Ir para o bingo</button>`};
+    return {eb:`Bingo · valendo ${prem(b.premio,b.formato).n}`,t:`Número da vez: ${b.sorteados[b.sorteados.length-1]??"–"}`,d:`${b.sorteados.length} números sorteados. ${b.modoSorteio==="auto"?"Sorteio automático.":"Sorteio manual."}`,btn:`<button class="btn live lg" onclick="st.admTab='bingo';st.aoVivo=false;render(true)">Ir para o bingo</button>${btnEncerrarBingo()}`};
   }
-  if(b.rodada===1) return {eb:"Rodada 1 encerrada",t:"Próximo: Bingo · Rodada 2",d:"Na rodada 2 são 2 cartelas por pessoa.",btn:`<button class="btn pri lg" onclick="abrirMontagem(2)">Abrir montagem da Rodada 2</button>`};
-  return {eb:"Bingo encerrado",t:`${b.rodada} rodadas jogadas 🎆`,d:"Quer jogar mais? Abra uma rodada extra, com os mesmos 3 prêmios: 1ª linha, 2ª linha e cartela cheia. Os ganhadores anteriores continuam guardados.",btn:`<button class="btn pri lg" onclick="abrirMontagem(${b.rodada+1},1)">Rodada extra · 1 cartela</button><button class="btn pri lg" onclick="abrirMontagem(${b.rodada+1},2)">Rodada extra · 2 cartelas</button><button class="btn lg" onclick="setCena('fim')">Agradecimento no telão</button>`};
+  return {eb:`Rodada ${b.rodada} encerrada`,t:"E agora?",d:"O telão mostra os ganhadores até você escolher. Os ganhadores ficam guardados.",btn:`${btnProxRodada()}<div style="width:100%;height:1px;background:var(--line2)"></div><button class="btn lg" onclick="guardarBingo('Bingo encerrado. Ganhadores guardados.')">Encerrar o bingo</button><button class="btn lg" onclick="refazerRodada()">${ic("undo",18)} Refazer a rodada ${b.rodada}</button>`};
+}
+const btnEncerrarBingo=()=>`<button class="btn lg" onclick="encerrarBingo()">${ic("x",18)} Encerrar o bingo</button>`;
+function etapas(l){ return `<div class="etp">${l.map(([t,e,f],i)=>`${i?'<i class="lig"></i>':""}<${f?"button":"span"} class="${e}" ${f?`onclick="${f}"`:""}><b>${e==="done"?ic("check",14):i+1}</b>${t}</${f?"button":"span"}>`).join("")}</div>` }
+function etapasAmigo(){
+  const k=st.revs.length, fim=amigoCompleto();
+  return etapas([["Palpites",trav()?"done":"now",trav()?"voltarPalpites()":""],["Revelação",!trav()?"":fim?"done":"now",!trav()?"encerrar()":k?"recomecarRevelacao()":""],["Pódio",fim?"now":"",""]]);
 }
 function admGeral(){
-  const b=B(), n=N(), pend=st.parts.filter(p=>!completo(p.id));
-  return acaoCard(proxAcao())+`<div class="kpis mt16"><div class="card kpi"><div class="v num">${n}</div><div class="l">participantes</div></div><div class="card kpi"><div class="v num">${nCompletos()}/${n}</div><div class="l">palpites completos</div></div><div class="card kpi"><div class="v num">${revelados()}/${n}</div><div class="l">revelados</div></div><div class="card kpi"><div class="v" style="font-size:22px">${b.rodada?`R${b.rodada} · ${({parado:"—",montagem:"montagem",jogo:"em jogo",fim:"encerrada"})[b.fase]}`:"não começou"}</div><div class="l">bingo</div></div></div>
-  <div class="g2 mt16"><section class="card"><div class="eyebrow">Pendências</div>${!trav()&&pend.length?`<div class="list mt8">${pend.map(p=>`<div class="it">${av(p,30)}<span class="grow">${esc(p.nome)}</span><span class="chip warn">palpites incompletos</span></div>`).join("")}</div>`:'<p class="sub mt8">Nada pendente agora ✓</p>'}</section>
-  <section class="card"><div class="eyebrow" style="margin-bottom:12px">Andamento do evento</div>${agendaHTML()}</section></div>`;
+  const n=N(), pend=st.parts.filter(p=>!completo(p.id)), am=`<div>${acaoCard({...proxAmigo(),eb:"🎁 Amigo secreto · "+proxAmigo().eb,topo:etapasAmigo()})}</div>`, bg=`<div>${acaoCard({...proxBingo(),eb:"🎱 "+proxBingo().eb})}</div>`;
+  return `<div class="duo">${bingoAtivo()?bg+am:am+bg}</div>
+  <section class="card mt12 row wrap" style="gap:10px">${ic("tv",20)}<span class="grow">No telão agora: <b>${cenaNome()}</b></span><button class="btn sm" onclick="st.admTab='telao';render(true)">Trocar</button><a class="btn sm pri" href="#/telao" target="_blank" rel="noopener">Abrir telão</a></section>
+  ${!trav()&&n?`<section class="card mt12"><div class="row" style="justify-content:space-between"><div class="eyebrow">Falta palpitar</div><span class="chip ${pend.length?"warn":"ok"}">${pend.length?pend.length:"ninguém ✓"}</span></div>${pend.length?`<div class="feitos mt12">${pend.map(p=>`<div><span class="fw">${av(p,42)}</span><span>${esc(p.nome)}</span></div>`).join("")}</div>`:""}</section>`:""}
+  ${ensaioCard()}`;
+}
+/* ---------- v2.5: ENSAIO ---------- */
+function ensaioCard(){
+  if(ENSAIO) return `<section class="card warn mt12"><div class="eyebrow">🧪 Controles do ensaio</div><p class="small mt8">Sorteio e palpites são inventados. Nada daqui vai para o jogo de verdade.</p><div class="row wrap mt12" style="gap:8px"><button class="btn" onclick="ensaioLancar()" ${st.revs.length>=N()?"disabled":""}>🎁 Lançar um par sozinho</button><button class="btn" onclick="ensaioRevelarTudo()" ${st.revs.length>=N()?"disabled":""}>Revelar tudo</button><button class="btn" onclick="prepararCartelas()" ${B().fase==="montagem"?"":"disabled"}>Preencher cartelas</button><button class="btn" onclick="copiarTexto(linkApp(),'Link do ensaio copiado')">${ic("copy",16)} Link do ensaio</button></div><div class="row wrap mt12" style="gap:8px"><button class="btn" onclick="iniciarEnsaio()">${ic("undo",16)} Recomeçar o ensaio</button><button class="btn danger" onclick="terminarEnsaio()">Terminar e apagar o ensaio</button></div></section>`;
+  return `<section class="card mt12"><div class="row wrap" style="gap:12px"><div class="grow" style="min-width:220px"><div class="eyebrow">🧪 Ensaio</div><p class="small mt8">Uma cópia separada, com palpites inventados, para mostrar ou testar tudo: amigo secreto, bingo e telão. Os palpites da galera não são tocados.</p></div>${st.temEnsaio?`<button class="btn pri" onclick="irEnsaio(true)">Voltar ao ensaio</button>`:`<button class="btn pri" onclick="iniciarEnsaio()">Começar ensaio</button>`}</div></section>`;
+}
+const COLS=["config","participantes","palpites","tirei","revelacoes","cartelas","pedidos","roletas","travas","sorteio"];
+async function limparEnsaio(){ for(const c of COLS){ const s=await getDocs(fsCol(db,"ens_"+c)); for(let i=0;i<s.docs.length;i+=300){ const b=writeBatch(db); s.docs.slice(i,i+300).forEach(d=>b.delete(fsDoc(db,"ens_"+c,d.id))); await b.commit() } } }
+function parear(quem,tirou){ for(let t=0;t<500;t++){ const e=embaralha(tirou); if(quem.every((q,i)=>q!==e[i])) return Object.fromEntries(quem.map((q,i)=>[q,e[i]])) } return null }
+function iniciarEnsaio(){
+  if(N()<3){ toast("Cadastre pelo menos 3 pessoas"); return }
+  confirmar({t:ENSAIO?"Recomeçar o ensaio?":"Começar um ensaio?",d:"O app cria uma cópia com as mesmas pessoas e inventa um sorteio e palpites. Uma faixa amarela mostra que é ensaio. O jogo de verdade continua funcionando normal para a galera.",ok:ENSAIO?"Recomeçar":"Começar",fn:async()=>{
+    if(!podeAgir()) return; const c=C(), pes=[...st.parts], ids=pes.map(p=>p.id);
+    const ok=await tenta(async()=>{
+      await limparEnsaio(); const mapa=parear(ids,ids); if(!mapa) throw new Error("sorteio");
+      for(let i=0;i<pes.length;i+=5){ const b=writeBatch(db); pes.slice(i,i+5).forEach(p=>b.set(fsDoc(db,"ens_participantes",p.id),{nome:p.nome,pin:p.pin,foto:p.foto,criadoEm:p.criadoEm,concluidoEm:Date.now(),dica:p.dica||null})); await b.commit() }
+      const b=writeBatch(db);
+      ids.forEach(u=>{ const base={}; ids.forEach(a=>{ if(a!==u&&mapa[a]!==mapa[u]&&Math.random()<.4) base[a]=mapa[a] }); const m=gerarPalpitesUnicos(u,base); if(m) b.set(fsDoc(db,"ens_palpites",u),{m}); if(Math.random()<.75) b.set(fsDoc(db,"ens_tirei",u),{tirou:mapa[u],em:Date.now()}) });
+      b.set(fsDoc(db,"ens_sorteio","main"),{mapa}); b.set(fsDoc(db,"ens_config","bingo"),{...BINGO_PADRAO});
+      b.set(fsDoc(db,"ens_config","main"),{nome:c.nome,prazo:c.prazo,modo:"aberto",adminHash:c.adminHash,dicas:c.dicas}); await b.commit();
+    });
+    if(ok) irEnsaio(true);
+  }});
+}
+function terminarEnsaio(){ confirmar({t:"Terminar o ensaio?",d:"Apaga só o ensaio. Os palpites e o bingo de verdade continuam como estavam.",ok:"Terminar",fn:async()=>{ if(!podeAgir()) return; await soltarSorteio(false); if(await tenta(limparEnsaio)) irEnsaio(false) }}) }
+async function ensaioPares(){
+  const s=await getDocs(collection(db,"sorteio")), mapa=(s.docs[0]&&s.docs[0].data().mapa)||{}, fq=new Set(st.revs.map(r=>r.quem)), ft=new Set(st.revs.map(r=>r.tirou)), q=st.parts.map(p=>p.id).filter(i=>!fq.has(i)), t=st.parts.map(p=>p.id).filter(i=>!ft.has(i));
+  return q.every(i=>t.includes(mapa[i]))?Object.fromEntries(q.map(i=>[i,mapa[i]])):parear(q,t);
+}
+async function ensaioLancar(){ if(!ENSAIO||!podeAgir()||st.fase==="suspense") return; const p=await ensaioPares(); if(!p){ toast("Os pares que sobraram não fecham. Desfaça o último.","bad"); return } if(!trav()) await setModo("fechado"); const q=sorteia(Object.keys(p)); st.revSel={q,t:p[q]}; await lancar() }
+async function ensaioRevelarTudo(){
+  if(!ENSAIO||!podeAgir()) return; const p=await ensaioPares(); if(!p){ toast("Os pares que sobraram não fecham. Desfaça o último.","bad"); return }
+  if(B().fase!=="parado") await guardarBingo();
+  await tenta(async()=>{ const ti=Object.fromEntries((await getDocs(collection(db,"tirei"))).docs.map(d=>[d.id,d.data().tirou])), b=writeBatch(db); let o=st.revs.reduce((m,r)=>Math.max(m,r.ordem||0),0);
+    b.set(doc(db,"config","main"),{modo:"fechado"},{merge:true}); embaralha(Object.keys(p)).forEach(q=>b.set(doc(db,"revelacoes",q),{quem:q,tirou:p[q],ordem:++o,disse:ti[q]===p[q],em:Date.now()})); await b.commit() },"Tudo revelado");
 }
 function admPessoas(){
   return `<div class="card"><div class="row wrap" style="gap:8px"><input id="novo" class="inp grow" placeholder="Nome do novo participante" onkeydown="if(event.key==='Enter')adicionar()" style="min-width:200px"><button class="btn pri" onclick="adicionar()">Adicionar</button></div><p class="small mt8">O PIN é gerado na hora e só aparece para o organizador.</p></div>
@@ -1105,18 +1246,19 @@ function pessoaAcoes(id){
   const p=P(id); if(!p) return; const wa="https://wa.me/?text="+encodeURIComponent(msgConvite(p));
   openSheet(`<div class="row">${av(p,52)}<div class="grow"><div class="h2">${esc(p.nome)}</div><div class="small">PIN <b class="num" style="color:var(--gold)">${esc(p.pin)}</b> · visível só para o organizador</div></div></div>
   <label class="small mt16" style="display:block" for="ren">Nome</label><div class="row mt8"><input id="ren" class="inp grow" value="${esc(p.nome)}" onkeydown="if(event.key==='Enter')renomear('${p.id}')"><button class="btn pri" onclick="renomear('${p.id}')">Salvar</button></div>
-  <div class="list mt12"><button class="it" onclick="copiar('${p.id}')">${ic("copy",20)}<span class="grow">Copiar convite</span></button><a class="it" href="${esc(wa)}" target="_blank" rel="noopener" style="text-decoration:none">${ic("chat",20)}<span class="grow">Enviar pelo WhatsApp</span></a><button class="it" onclick="fecharSheetSilencioso();abrirFoto('gal','admin','${p.id}')">${ic("image",20)}<span class="grow">${p.foto?"Trocar foto":"Colocar foto"}</span></button>${p.foto?`<button class="it" onclick="fecharSheetSilencioso();tirarFoto('${p.id}')">${ic("x",20)}<span class="grow">Tirar a foto</span></button>`:""}<button class="it" onclick="fecharSheetSilencioso();regPin('${p.id}')">${ic("lock",20)}<span class="grow">Gerar novo PIN</span></button><button class="it" style="color:#ff9b9b" onclick="remover('${p.id}')">${ic("x",20)}<span class="grow">Remover participante</span></button></div>`);
+  <div class="list mt12"><button class="it" onclick="copiar('${p.id}')">${ic("copy",20)}<span class="grow">Copiar convite</span></button><a class="it" href="${esc(wa)}" target="_blank" rel="noopener" style="text-decoration:none">${ic("chat",20)}<span class="grow">Enviar pelo WhatsApp</span></a><button class="it" onclick="fecharSheetSilencioso();abrirFoto('gal','admin','${p.id}')">${ic("image",20)}<span class="grow">${p.foto?"Trocar foto":"Colocar foto"}</span></button>${p.dica?`<button class="it" onclick="fecharSheetSilencioso();tirarDica('${p.id}')">${ic("x",20)}<span class="grow">Tirar a dica: “${esc(p.dica)}”</span></button>`:""}${p.foto?`<button class="it" onclick="fecharSheetSilencioso();tirarFoto('${p.id}')">${ic("x",20)}<span class="grow">Tirar a foto</span></button>`:""}<button class="it" onclick="fecharSheetSilencioso();regPin('${p.id}')">${ic("lock",20)}<span class="grow">Gerar novo PIN</span></button><button class="it" style="color:#ff9b9b" onclick="remover('${p.id}')">${ic("x",20)}<span class="grow">Remover participante</span></button></div>`);
 }
 
 /* amigo secreto */
 function admAmigo(){
   const k=st.revs.length, c=C(), b=B(), pend=podioResolver().pend;
-  return `<div class="g2"><section class="card"><div class="eyebrow">Prazo dos palpites</div><div class="h2 mt8">${trav()?"Encerrados":"Abertos até "+prazoTxt()}</div>${!trav()&&c.modo==="auto"?`<p class="small mt8">Fecham sozinhos em <b class="cd num">${cdTxt()}</b></p>`:""}${c.modo==="aberto"?'<p class="small mt8">Reabertos manualmente: só fecham quando você encerrar.</p>':""}
-  <div class="row wrap mt12" style="gap:8px">${trav()?`<button class="btn" onclick="reabrir()">Reabrir palpites</button>`:`<button class="btn live" onclick="encerrar()">${ic("lock",18)} Encerrar agora</button><button class="btn" onclick="adiarPrazo()">+15 min</button>`}${c.modo!=="auto"?`<button class="btn ghost" onclick="setModo('auto')">Voltar a seguir o prazo</button>`:""}</div></section>
-  <section class="card"><div class="eyebrow">Andamento</div><div class="h2 mt8">${nCompletos()} de ${N()} palpitaram · ${revelados()} de ${N()} revelados</div><div class="progress mt12"><i style="width:${N()?revelados()/N()*100:0}%"></i></div><p class="small mt8">Você vê quem já palpitou, nunca os palpites (até a última revelação).</p></section></div>
-  ${trav()&&b.rodada===0?revLauncher():""}
+  return `<section class="card" style="margin-bottom:12px">${etapasAmigo()}<p class="small mt12">${trav()?"Toque numa etapa que já passou para voltar. Os palpites não se perdem.":"Toque em Revelação quando quiser encerrar os palpites."}</p></section><div class="g2"><section class="card"><div class="eyebrow">Prazo dos palpites</div><div class="h2 mt8">${trav()?"Encerrados":"Abertos até "+prazoTxt()}</div>${!trav()&&c.modo==="auto"?`<p class="small mt8">Fecham sozinhos em <b class="cd num">${cdTxt()}</b></p>`:""}${c.modo==="aberto"?'<p class="small mt8">Reabertos manualmente: só fecham quando você encerrar.</p>':""}
+  <div class="row wrap mt12" style="gap:8px">${trav()?`<button class="btn" onclick="voltarPalpites()">Voltar para os palpites</button>`:`<button class="btn live" onclick="encerrar()">${ic("lock",18)} Encerrar agora</button><button class="btn" onclick="adiarPrazo()">+15 min</button>`}${c.modo!=="auto"?`<button class="btn ghost" onclick="setModo('auto')">Voltar a seguir o prazo</button>`:""}</div></section>
+  <section class="card"><div class="eyebrow">Andamento</div><div class="h2 mt8">${nCompletos()} de ${N()} palpitaram · ${revelados()} de ${N()} revelados</div><div class="progress mt12"><i style="width:${N()?revelados()/N()*100:0}%"></i></div><p class="small mt8">Você vê quem já palpitou. Os palpites e quem cada um disse que tirou só aparecem depois da última revelação.</p></section></div>
+  ${trav()?revLauncher():""}
   ${tudoRevelado()&&pend?`<section class="card hi mt16"><div class="eyebrow">Desempate</div><h2 class="h2 mt8">Empate no ${pend.pos}º lugar: ${pend.candidatos.map(id=>esc(nomeDe(id))).join(" × ")}</h2><button class="btn pri lg mt12" onclick="girarPodio()">🎡 Girar a roleta</button></section>`:""}
-  ${k?`<div class="g2 mt16"><div>${rankBlock(revelados(),tudoRevelado())}</div><div>${histBlockAdm(revelados())}</div></div>`:""}`;
+  ${k?`<div class="g2 mt16"><div>${rankBlock(revelados(),tudoRevelado())}</div><div>${histBlockAdm(revelados())}</div></div>`:""}
+  <details class="card mt16"><summary style="color:#ff9b9b">Zerar o amigo secreto</summary><p class="small mt8">Só se quiser apagar os palpites de todo mundo. Para testar, use o ensaio, na aba Início.</p><button class="btn danger mt12" onclick="zerar('amigo')">Zerar o amigo secreto</button></details>`;
 }
 function histBlockAdm(k){ if(!k) return ""; return `<details class="card mt12" open><summary class="row" style="justify-content:space-between"><span>Revelações</span><span class="chip">${k}</span></summary><div class="list mt8">${st.revs.slice(0,k).map((r,i)=>`<div class="it"><span class="small num" style="width:20px">${i+1}</span>${av(r.quem,28)}<span class="small">→</span>${av(r.tirou,28)}<span class="grow small" style="color:var(--txt)">${esc(nomeDe(r.quem))} tirou <b>${esc(nomeDe(r.tirou))}</b></span></div>`).reverse().join("")}</div></details>` }
 function revLauncher(){
@@ -1131,18 +1273,19 @@ function revLauncher(){
 
 /* bingo */
 function admBingo(){
-  const b=B(), fi=["parado","montagem","jogo","fim"].indexOf(b.fase), n=N();
-  let h=`<section class="card"><div class="row wrap" style="justify-content:space-between;gap:8px"><div class="eyebrow">Rodada ${b.rodada||"—"}${b.rodada>2?" (extra)":""}${b.rodada?" · "+nCartelas(b.rodada)+" cartela(s) por pessoa":""}</div><div class="steps">${["Preparação","Montagem","Jogo","Encerrada"].map((s,i)=>`<span class="${i<fi?"done":i===fi?"now":""}">${i<fi?"✓ ":""}${s}</span>`).join("")}</div></div></section>`;
-  if(b.fase==="parado"||b.fase==="fim") h+=`<div class="mt12">${acaoCard(proxAcao())}</div>`;
-  if(b.fase==="montagem") h+=`<section class="card mt12"><div class="row wrap" style="justify-content:space-between;gap:10px"><div class="h2">${st.parts.filter(p=>prontas(p.id,b.rodada)).length} de ${n} prontos</div><button class="btn live lg" onclick="comecarRodada()">${ic("play",18)} Começar a rodada ${b.rodada}</button></div><div class="pick mt12">${st.parts.map(p=>{ const ok=prontas(p.id,b.rodada); return `<div class="pk">${av(p,40)}<div style="font-weight:650;font-size:14px">${esc(p.nome)}</div><span class="chip ${ok?"ok":""}">${ok?"✓ pronta":"montando"}</span></div>` }).join("")}</div><p class="small mt8">Quem não terminar recebe números aleatórios ao começar.</p></section>`;
+  const b=B(), fi=["parado","montagem","jogo","fim"].indexOf(b.fase==="parado"&&b.rodada?(b.voltaPara||"fim"):b.fase), n=N();
+  let h=`<section class="card"><div class="row wrap" style="justify-content:space-between;gap:8px"><div class="eyebrow">Rodada ${b.rodada||"—"}${b.rodada>2?" (extra)":""}${b.rodada?" · "+nCartelas(b.rodada)+" cartela(s) por pessoa":""}${fmt(b.formato)?" · "+prem(2,b.formato).n:""}${b.fase==="parado"&&b.voltaPara?" · em pausa":""}</div><div class="steps">${["Preparação","Montagem","Jogo","Encerrada"].map((s,i)=>`<span class="${i<fi?"done":i===fi?"now":""}">${i<fi?"✓ ":""}${s}</span>`).join("")}</div></div></section>`;
+  if(b.fase==="parado"||b.fase==="fim") h+=`<div class="mt12">${acaoCard(proxBingo())}</div>`;
+  if(b.fase==="montagem") h+=`<section class="card mt12"><div class="row wrap" style="justify-content:space-between;gap:10px"><div class="h2">${st.parts.filter(p=>prontas(p.id,b.rodada)).length} de ${n} prontos</div><button class="btn live lg" onclick="comecarRodada()">${ic("play",18)} Começar a rodada ${b.rodada}</button></div><div class="pick mt12">${st.parts.map(p=>{ const ok=prontas(p.id,b.rodada); return `<div class="pk">${av(p,40)}<div style="font-weight:650;font-size:14px">${esc(p.nome)}</div><span class="chip ${ok?"ok":""}">${ok?"✓ pronta":"montando"}</span></div>` }).join("")}</div><p class="small mt8">Quem não terminar recebe números aleatórios ao começar.</p><div class="row wrap mt12">${btnEncerrarBingo()}</div></section>`;
   if(b.fase!=="fim") h+=sorteioCfgHTML();
-  if(b.fase==="jogo") h+=jogoCtrl();
-  if(b.vencedores.length) h+=`<section class="card mt12"><div class="eyebrow">Ganhadores</div><div class="list mt8">${b.vencedores.map(v=>`<div class="it">${av(v.uid,30)}<b class="grow">${esc(nomeDe(v.uid))}</b><span class="small">Rodada ${v.rodada} · ${PREMIOS[v.premio].n}${v.linha?" · "+linhaTxt(v.linha):""}${v.viaRoleta?" · roleta":""}</span></div>`).join("")}</div></section>`;
+  if(b.fase==="jogo") h+=jogoCtrl()+controleRodada();
+  if(b.vencedores.length) h+=`<section class="card mt12"><div class="eyebrow">Ganhadores</div><div class="list mt8">${b.vencedores.map(v=>`<div class="it">${av(v.uid,30)}<b class="grow">${esc(nomeDe(v.uid))}</b><span class="small">Rodada ${v.rodada} · ${prem(v.premio,v.formato).n}${v.linha?" · "+linhaTxt(v.linha):""}${v.viaRoleta?" · roleta":""}</span></div>`).join("")}</div></section>`;
   const peds=st.pedidos.filter(p=>p.rodada===b.rodada).sort((a,c)=>(c.em||0)-(a.em||0)).slice(0,8);
-  if(peds.length) h+=`<section class="card mt12"><div class="eyebrow">Pedidos de bingo</div><div class="list mt8">${peds.map(p=>`<div class="it">${av(p.uid,28)}<span class="grow small" style="color:var(--txt)"><b>${esc(nomeDe(p.uid))}</b> · ${PREMIOS[p.premio].n} · ${hora(p.em)}${!p.valido&&p.motivo?`<br><span class="small">${esc(p.motivo)}</span>`:""}</span>${!p.valido?'<span class="chip bad">inválido</span>':p.conferido?'<span class="chip ok">válido</span>':p.janela<b.sorteados.length?'<span class="chip">não valeu</span>':'<span class="chip info">a conferir</span>'}</div>`).join("")}</div></section>`;
+  if(peds.length) h+=`<section class="card mt12"><div class="eyebrow">Pedidos de bingo</div><div class="list mt8">${peds.map(p=>`<div class="it">${av(p.uid,28)}<span class="grow small" style="color:var(--txt)"><b>${esc(nomeDe(p.uid))}</b> · ${prem(p.premio,b.formato).n} · ${hora(p.em)}${!p.valido&&p.motivo?`<br><span class="small">${esc(p.motivo)}</span>`:""}</span>${!p.valido?'<span class="chip bad">inválido</span>':p.conferido?'<span class="chip ok">válido</span>':p.janela<b.sorteados.length?'<span class="chip">não valeu</span>':'<span class="chip info">a conferir</span>'}</div>`).join("")}</div></section>`;
   if(b.sorteados.length) h+=`<section class="card mt12"><div class="eyebrow" style="margin-bottom:10px">Números sorteados (${b.sorteados.length}/90) · só o organizador vê</div>${boardHTML()}</section>`;
   return h;
 }
+function controleRodada(){ return `<section class="card mt12"><div class="eyebrow">Parar ou voltar</div><p class="small mt8">Nenhum dos dois mexe no amigo secreto.</p><div class="row wrap mt12" style="gap:8px">${btnEncerrarBingo()}<button class="btn lg" onclick="refazerRodada()">${ic("undo",18)} Voltar para a montagem</button></div></section>` }
 function sorteioCfgHTML(){
   const b=B(), auto=b.modoSorteio==="auto";
   return `<section class="card mt12"><div class="row wrap" style="gap:12px"><div class="grow"><div class="eyebrow">Sorteio dos números</div><div class="small mt8">${auto?"Automático: o número fica na tela pelo tempo escolhido e o próximo sai sozinho.":"Manual: o número fica na tela até você sortear o próximo (mínimo de 3 s)."}</div></div><div class="seg" role="group" aria-label="Modo do sorteio"><button class="${!auto?"on":""}" onclick="setModoSorteio('manual')">Manual</button><button class="${auto?"on":""}" onclick="setModoSorteio('auto')">Automático</button></div></div>
@@ -1152,7 +1295,7 @@ function jogoCtrl(){
   const b=B(), ult=b.sorteados[b.sorteados.length-1], cnt=b.sorteados.length, auto=b.modoSorteio==="auto";
   const pend=st.pedidos.filter(p=>p.rodada===b.rodada&&p.premio===b.premio&&p.janela===cnt&&b.resolvido<cnt&&p.valido&&!p.conferido&&!String(p.id).startsWith("tmp"));
   let ped="";
-  if(pend.length) ped=`<section class="card warn mt12"><div class="eyebrow">Pedido${pend.length>1?"s":""} de bingo neste número</div>${pend.map(p=>{ const r=validar(p.uid,b.rodada,b.premio,{trava:travaDe(b.rodada)}); return `<div class="row mt8">${av(p.uid,40)}<div class="grow"><b>${esc(nomeDe(p.uid))}</b> pediu ${PREMIOS[b.premio].n} · ${hora(p.em)}<div class="small">Pré-conferência: ${r.valido?`cartela ${r.k+1}, ${linhaTxt(r.linha)} ✓`:esc(r.motivo)}</div></div></div>` }).join("")}<p class="small mt8">${auto?"O sorteio automático confere antes do próximo número.":'Toque em "Conferir bingo" para confirmar.'}</p></section>`;
+  if(pend.length) ped=`<section class="card warn mt12"><div class="eyebrow">Pedido${pend.length>1?"s":""} de bingo neste número</div>${pend.map(p=>{ const r=validar(p.uid,b.rodada,b.premio,{trava:travaDe(b.rodada)}); return `<div class="row mt8">${av(p.uid,40)}<div class="grow"><b>${esc(nomeDe(p.uid))}</b> pediu ${prem(b.premio,b.formato).n} · ${hora(p.em)}<div class="small">Pré-conferência: ${r.valido?`cartela ${r.k+1}, ${linhaTxt(r.linha)} ✓`:esc(r.motivo)}</div></div></div>` }).join("")}<p class="small mt8">${auto?"O sorteio automático confere antes do próximo número.":'Toque em "Conferir bingo" para confirmar.'}</p></section>`;
   let ctrl="";
   if(b.pendente) ctrl=`<div class="card hi mt16"><b>Empate: ${b.pendente.candidatos.map(id=>esc(nomeDe(id))).join(" × ")}</b><button class="btn pri lg block mt12" onclick="girarBingo()">🎡 Girar a roleta</button></div>`;
   else if(auto){
@@ -1162,14 +1305,14 @@ function jogoCtrl(){
     else ctrl=`<div class="card mt16">🔁 Iniciando o sorteio automático neste aparelho…</div>`;
   }
   else ctrl=`<button class="btn live lg block mt16" style="min-height:72px;font-size:22px" onclick="avancar('manual')">${pend.length?"✅ Conferir bingo":"🎱 Sortear próximo número"}</button><p class="small mt8">O número fica na tela até você sortear o próximo. Protegido contra toque duplo.</p>`;
-  return `<section class="card mt12"><div class="row wrap" style="gap:18px"><div class="ball bigball num ${st.bolaNova?"new":""}" aria-label="Número da vez ${ult??"nenhum"}">${ult??"–"}</div><div class="grow"><span class="chip warn">${ic("trophy",14)} Valendo: ${PREMIOS[b.premio].n}</span><div class="small mt8">${REGRAS[b.premio]}</div>${cnt>1?`<div class="small mt12">Anteriores (só você vê):</div><div class="recent mt8">${b.sorteados.slice(-8,-1).reverse().map(x=>`<span class="rn num">${x}</span>`).join("")}</div>`:""}</div></div>${ctrl}</section>${ped}`;
+  return `<section class="card mt12"><div class="row wrap" style="gap:18px"><div class="ball bigball num ${st.bolaNova?"new":""}" aria-label="Número da vez ${ult??"nenhum"}">${ult??"–"}</div><div class="grow"><span class="chip warn">${ic("trophy",14)} Valendo: ${prem(b.premio,b.formato).n}</span><div class="small mt8">${regra(b.premio,b.formato)}</div>${cnt>1?`<div class="small mt12">Anteriores (só você vê):</div><div class="recent mt8">${b.sorteados.slice(-8,-1).reverse().map(x=>`<span class="rn num">${x}</span>`).join("")}</div>`:""}</div></div>${ctrl}</section>${ped}`;
 }
 function boardHTML(){ const b=B(), s=new Set(b.sorteados), u=b.sorteados[b.sorteados.length-1]; return `<div class="board">${Array.from({length:90},(_,i)=>{ const x=i+1; return `<div class="bn num ${x===u?"last":s.has(x)?"on":""}">${x}</div>` }).join("")}</div>` }
 function aoVivoHTML(){
-  const b=B(); let h;
-  if(b.fase==="jogo") h=jogoCtrl();
-  else if(trav()&&b.rodada===0&&st.revs.length<N()) h=revLauncher();
-  else h=acaoCard(proxAcao());
+  const b=B(), av0=st.avModo||(bingoAtivo()?"bingo":"amigo"); let h;
+  if(av0==="bingo") h=b.fase==="jogo"?jogoCtrl()+controleRodada():acaoCard(proxBingo());
+  else h=trav()&&st.revs.length<N()?revLauncher():acaoCard(proxAmigo());
+  h=`<div class="seg" style="margin-bottom:12px" role="group" aria-label="O que você está conduzindo">${[["amigo","🎁 Amigo secreto"],["bingo","🎱 Bingo"]].map(([k,l])=>`<button class="${av0===k?"on":""}" aria-pressed="${av0===k}" onclick="st.avModo='${k}';render(true)">${l}</button>`).join("")}</div>`+h;
   return `<div class="card row wrap" style="gap:10px;margin-bottom:12px;padding:12px 16px"><span class="small">Telão agora:</span><b>${cenaNome()}</b><span class="grow"></span><a class="btn sm" href="#/telao" target="_blank" rel="noopener">${ic("tv",16)} Abrir telão</a></div>${h}<p class="small center mt16">O modo ao vivo mostra só o necessário para conduzir a atividade atual. Desligue-o para ver todas as seções.</p>`;
 }
 function admTelao(){
@@ -1182,7 +1325,9 @@ function admAjustes(){
   return `<section class="card"><div class="eyebrow">Evento</div><label class="small mt12" style="display:block" for="cfgNome">Nome do evento</label><input id="cfgNome" class="inp mt8" value="${esc(c.nome)}">
   <label class="small mt12" style="display:block" for="cfgPrazo">Prazo dos palpites</label><input id="cfgPrazo" class="inp mt8" type="datetime-local" value="${fmtLocal(c.prazo)}">
   <button class="btn pri mt12" onclick="salvarCfg()">Salvar</button><p class="small mt12">Som e narração: tocam só no telão. Os botões de som e voz ficam no canto do próprio telão.</p></section>
-  <section class="card mt12"><div class="eyebrow">Ferramentas de teste</div><p class="small mt8">Para ensaiar antes da festa.</p><div class="row wrap mt12" style="gap:8px"><button class="btn" onclick="preencher()">Preencher palpites aleatórios</button><button class="btn" onclick="prepararCartelas()" ${B().fase==="montagem"?"":"disabled"}>Preparar cartelas de teste</button></div></section>
+  <section class="card mt12"><div class="row"><div class="grow"><div class="eyebrow">Dicas da galera</div><p class="small mt8">Cada um pode dar uma dica sobre quem tirou. Aparece no início e na pergunta daquela pessoa.</p></div><button class="tgl ok ${c.dicas?"on":""}" style="padding:6px" role="switch" aria-checked="${c.dicas}" aria-label="Dicas da galera" onclick="setDicas(${!c.dicas})"><i></i></button></div></section>
+  ${ensaioCard()}
+  <section class="card mt12"><div class="row wrap" style="gap:8px"><a class="btn" href="#/">${ic("phone",18)} Ver o app</a><button class="btn" onclick="sairAdmin()">${ic("x",18)} Sair do painel</button></div></section>
   <section class="card danger-zone mt12"><div class="eyebrow" style="color:#ff9b9b">Zona de perigo</div><p class="sub mt8">Ações que apagam dados. Pedem confirmação digitada.</p><div class="row wrap mt12" style="gap:8px"><button class="btn danger" onclick="zerar('amigo')">Zerar amigo secreto</button><button class="btn danger" onclick="zerar('bingo')">Zerar bingo</button></div></section>
   <p class="small center mt16">Link do app: ${esc(linkApp())}<br>Telão: ${esc(linkApp())}#/telao · versão ${VERSAO}</p>`;
 }
@@ -1207,6 +1352,7 @@ async function salvarCfg(){
   const pz=new Date(pv).getTime(); if(!pv||isNaN(pz)){ toast("Data e hora inválidas","bad"); return }
   await tenta(()=>setDoc(doc(db,"config","main"),{nome,prazo:pz},{merge:true}),"Configurações salvas!");
 }
+async function setDicas(v){ if(!podeAgir()) return; await tenta(()=>setDoc(doc(db,"config","main"),{dicas:v},{merge:true}),v?"Dicas ligadas":"Dicas desligadas") }
 async function setModo(m){ if(!podeAgir()) return; await tenta(()=>setDoc(doc(db,"config","main"),{modo:m},{merge:true}),m==="fechado"?"Palpites encerrados. Pode começar a revelação!":m==="aberto"?"Palpites reabertos":"Voltou a seguir o prazo") }
 function encerrar(){ confirmar({t:"Encerrar os palpites agora?",d:"Ninguém mais poderá mudar. Dá para reabrir depois, se precisar.",ok:"Encerrar",fn:()=>setModo("fechado")}) }
 function reabrir(){ confirmar({t:"Reabrir os palpites?",d:st.revs.length?"Já existem revelações lançadas. Elas continuam salvas, mas reabrir no meio da revelação confunde os participantes.":"Todos poderão mudar seus palpites de novo, até você encerrar.",ok:"Reabrir",perigo:st.revs.length>0,fn:()=>setModo("aberto")}) }
@@ -1222,6 +1368,7 @@ function nomeExiste(v,id){ return st.parts.some(p=>p.id!==id&&semAc(p.nome)===se
 async function renomear(id){ if(!podeAgir()) return; const v=($("#ren")||{}).value; const n=String(v||"").trim(); if(!n){ toast("O nome não pode ficar vazio","bad"); return } if(nomeExiste(n,id)){ toast("Já existe alguém com esse nome","bad"); return } const ok=await tenta(()=>updateDoc(doc(db,"participantes",id),{nome:n.slice(0,40)}),"Nome atualizado"); if(ok) fecharSheetSilencioso() }
 async function adicionar(){ if(!podeAgir()) return; const el=$("#novo"), v=el.value.trim(); if(!v){ toast("Digite um nome para adicionar"); return } if(nomeExiste(v,null)){ toast("Já existe alguém com esse nome","bad"); return } el.value=""; await tenta(()=>addDoc(collection(db,"participantes"),{nome:v.slice(0,40),pin:novoPin(),foto:null,concluidoEm:null,criadoEm:Date.now()}),`${v} adicionado(a)`) }
 async function regPin(id){ if(!podeAgir()) return; const p=novoPin(); const ok=await tenta(()=>updateDoc(doc(db,"participantes",id),{pin:p})); if(ok){ st.showPin[id]=true; toast(`Novo PIN de ${nomeDe(id)}: ${p}`,"ok") } }
+async function tirarDica(id){ if(!podeAgir()) return; await tenta(()=>updateDoc(doc(db,"participantes",id),{dica:null}),"Dica retirada") }
 async function tirarFoto(id){ if(!podeAgir()) return; await tenta(()=>updateDoc(doc(db,"participantes",id),{foto:null}),"Foto removida") }
 async function copiarTexto(t,msg){
   try{ await navigator.clipboard.writeText(t); toast(msg,"ok") }
@@ -1250,10 +1397,12 @@ async function lancar(){
   if(st.revs.some(r=>r.quem===q)){ toast("Essa pessoa já foi lançada","bad"); return }
   if(st.revs.some(r=>r.tirou===t)){ toast("Essa pessoa já foi tirada","bad"); return }
   if(st.fase==="suspense") return;
+  if(bingoAtivo()&&!st.revDireto){ confirmar({t:"O bingo está em andamento",d:"Para a revelação aparecer no telão, o bingo precisa parar. Ele fica guardado e você retoma depois.",ok:"Guardar bingo e lançar",fn:async()=>{ if(await guardarBingo()) { st.revDireto=true; try{ await lancar() }finally{ st.revDireto=false } } }}); return }
+  if(B().fase==="fim") await guardarBingo();
   const ordem=st.revs.reduce((m,r)=>Math.max(m,r.ordem||0),0)+1;
   try{
     const ref=doc(db,"revelacoes",q);
-    const ok=await runTransaction(db,async tx=>{ const s=await tx.get(ref); if(s.exists()) return false; tx.set(ref,{quem:q,tirou:t,ordem,em:Date.now()}); return true });
+    const ok=await runTransaction(db,async tx=>{ const s=await tx.get(ref); if(s.exists()) return false; const c=await tx.get(doc(db,"tirei",q)); tx.set(ref,{quem:q,tirou:t,ordem,disse:!!(c.exists()&&c.data().tirou===t),em:Date.now()}); return true });
     if(ok){ st.revSel={q:null,t:null}; toast("Revelação lançada! 🎆","ok") } else toast("Essa pessoa já foi lançada","bad");
     render(true);
   }catch(e){ console.error(e); toast(erroMsg(e),"bad") }
@@ -1301,7 +1450,7 @@ async function prepararCartelas(){
   },"Cartelas de teste prontas");
 }
 function zerar(o){
-  openSheet(`<h2 class="h2">Zerar ${o==="amigo"?"o amigo secreto":"o bingo"}?</h2><p class="sub mt8">${o==="amigo"?"Apaga palpites, o \"quem eu tirei\" de cada um, revelações e roletas do pódio. Participantes, fotos e configurações ficam.":"Apaga cartelas, números sorteados, pedidos e ganhadores do bingo."}</p><label class="small mt12" style="display:block" for="zz">Para confirmar, digite <b>ZERAR</b></label><input class="inp mt8" id="zz" autocomplete="off" oninput="document.getElementById('zbtn').disabled=this.value.trim().toUpperCase()!=='ZERAR'"><div class="row mt16"><button class="btn grow" onclick="closeSheet()">Cancelar</button><button id="zbtn" class="btn danger grow" disabled onclick="fazerZerar('${o}')">Zerar</button></div>`);
+  openSheet(`<h2 class="h2">Zerar ${o==="amigo"?"o amigo secreto":"o bingo"}?</h2><p class="sub mt8">${o==="amigo"?"Apaga os palpites de todo mundo, o \"quem eu tirei\" e a dica de cada um, revelações e roletas do pódio, e reabre a etapa dos palpites. Participantes, fotos e o bingo ficam. Para manter os palpites, cancele e use \"Voltar para os palpites\".":"Apaga cartelas, números sorteados, pedidos e ganhadores do bingo."}</p><label class="small mt12" style="display:block" for="zz">Para confirmar, digite <b>ZERAR</b></label><input class="inp mt8" id="zz" autocomplete="off" oninput="document.getElementById('zbtn').disabled=this.value.trim().toUpperCase()!=='ZERAR'"><div class="row mt16"><button class="btn grow" onclick="closeSheet()">Cancelar</button><button id="zbtn" class="btn danger grow" disabled onclick="fazerZerar('${o}')">Zerar</button></div>`);
 }
 async function fazerZerar(o){
   fecharSheetSilencioso(); if(!podeAgir()) return;
@@ -1310,9 +1459,10 @@ async function fazerZerar(o){
     Object.keys(st.palp).forEach(u=>b.delete(doc(db,"palpites",u)));
     st.revs.forEach(r=>b.delete(doc(db,"revelacoes",r.id)));
     st.roletas.filter(r=>r.tipo==="podio").forEach(r=>b.delete(doc(db,"roletas",r.id)));
-    st.parts.forEach(p=>{ b.update(doc(db,"participantes",p.id),{concluidoEm:null}); b.delete(doc(db,"tirei",p.id)) });
+    st.parts.forEach(p=>{ b.update(doc(db,"participantes",p.id),{concluidoEm:null,dica:null}); b.delete(doc(db,"tirei",p.id)) });
+    b.set(doc(db,"config","main"),{modo:modoAberto()},{merge:true});
     await b.commit();
-  },"Amigo secreto zerado");
+  },"Amigo secreto zerado. Palpites abertos!");
   else await tenta(async()=>{
     const bt=writeBatch(db);
     st.cartelas.forEach(c=>bt.delete(doc(db,"cartelas",c.id)));
@@ -1324,10 +1474,48 @@ async function fazerZerar(o){
     await bt.commit();
   },"Bingo zerado");
 }
-async function abrirMontagem(r,nc){
+/* ---------- v2.4: voltar etapa do amigo secreto (sem mexer no bingo) ---------- */
+const modoAberto=()=>C().prazo>Date.now()?"auto":"aberto";
+function apagarRevs(b){ st.revs.forEach(r=>b.delete(doc(db,"revelacoes",r.id))); st.roletas.filter(r=>r.tipo==="podio").forEach(r=>b.delete(doc(db,"roletas",r.id))) }
+const avisoVisto=()=>st.revs.length?" Atenção: os pares que já apareceram no telão o pessoal já viu.":"";
+function voltarPalpites(){ confirmar({t:"Voltar para os palpites?",d:`Os palpites já feitos continuam salvos e todo mundo pode mudar de novo.${st.revs.length?` As ${st.revs.length} revelações lançadas são apagadas.`:""}${avisoVisto()}`,ok:"Voltar",perigo:st.revs.length>0,fn:async()=>{
+  if(!podeAgir()) return; await tenta(async()=>{ const b=writeBatch(db); apagarRevs(b); b.set(doc(db,"config","main"),{modo:modoAberto()},{merge:true}); await b.commit(); st.revSel={q:null,t:null} },"Palpites abertos de novo, com tudo salvo") }}) }
+function recomecarRevelacao(){ confirmar({t:"Recomeçar a revelação?",d:`As ${st.revs.length} revelações somem do telão e do ranking. Os palpites continuam salvos e fechados.${avisoVisto()}`,ok:"Recomeçar",perigo:true,fn:async()=>{
+  if(!podeAgir()) return; await tenta(async()=>{ const b=writeBatch(db); apagarRevs(b); b.set(doc(db,"config","main"),{modo:"fechado"},{merge:true}); await b.commit(); st.revSel={q:null,t:null} },"Revelação pronta para recomeçar") }}) }
+
+/* ---------- v2.4: encerrar, retomar e refazer o bingo (sem zerar) ---------- */
+async function guardarBingo(msg){
+  if(!podeAgir()) return false;
+  const ref=doc(db,"config","bingo");
+  const ok=await tenta(()=>runTransaction(db,async tx=>{ const s=await tx.get(ref), d=limparBingo(s.exists()?s.data():{}); if(!d||d.fase==="parado") return; tx.update(ref,{fase:"parado",voltaPara:d.fase==="fim"?null:d.fase,cena:"auto"}) }),msg);
+  if(ok) await soltarSorteio(false);
+  return ok;
+}
+function encerrarBingo(){ confirmar({t:"Encerrar o bingo agora?",d:"Nada é apagado: cartelas, números e ganhadores ficam guardados, e dá para retomar de onde parou. O telão volta para o amigo secreto.",ok:"Encerrar",fn:()=>guardarBingo("Bingo encerrado. Está tudo guardado.")}) }
+async function retomarBingo(){
+  if(!podeAgir()) return; const ref=doc(db,"config","bingo"); st.marcoAuto=Date.now();
+  await tenta(()=>runTransaction(db,async tx=>{ const s=await tx.get(ref), d=limparBingo(s.exists()?s.data():{}); if(!d||d.fase!=="parado"||!d.voltaPara) return; tx.update(ref,{fase:d.voltaPara,voltaPara:null,cena:"auto"}) }),"Bingo retomado de onde parou");
+}
+function refazerRodada(){
+  const r=B().rodada, g=B().vencedores.filter(v=>v.rodada===r).length;
+  confirmar({t:`Refazer a rodada ${r}?`,d:`Volta para a montagem com as mesmas cartelas, sem marcações. Apaga os números sorteados${g?` e ${g===1?"o ganhador":`os ${g} ganhadores`} desta rodada`:""}. As outras rodadas ficam.`,ok:"Refazer",perigo:true,fn:async()=>{
+    if(!podeAgir()) return;
+    const ok=await tenta(async()=>{
+      const b=B(), bt=writeBatch(db);
+      st.cartelas.filter(c=>c.rodada===r).forEach(c=>bt.set(doc(db,"cartelas",c.id),{uid:c.uid,rodada:r,k:c.k,nums:numsDe(c),marcados:[]}));
+      st.pedidos.filter(p=>p.rodada===r&&!String(p.id).startsWith("tmp")).forEach(p=>bt.delete(doc(db,"pedidos",p.id)));
+      st.roletas.filter(x=>x.tipo==="bingo"&&x.rodada===r).forEach(x=>bt.delete(doc(db,"roletas",x.id)));
+      bt.delete(doc(db,"travas","r"+r));
+      bt.set(doc(db,"config","bingo"),{fase:"montagem",voltaPara:null,sorteados:[],ultimo:null,premio:premioIni(b.formato),resolvido:-1,pendente:null,pausado:false,vencedores:b.vencedores.filter(v=>v.rodada!==r)},{merge:true});
+      await bt.commit();
+    },`Rodada ${r} de volta na montagem`);
+    if(ok) await soltarSorteio(false);
+  }});
+}
+async function abrirMontagem(r,nc,formato){
   if(!podeAgir()) return;
-  const ncFinal=r===1?1:r===2?2:(nc===2?2:1);
-  await tenta(()=>setDoc(doc(db,"config","bingo"),{rodada:r,fase:"montagem",sorteados:[],ultimo:null,premio:0,resolvido:-1,pendente:null,pausado:false,nc:ncFinal,vencedores:B().vencedores},{merge:true}),`Montagem da rodada ${r}${r>2?" (extra)":""} aberta · ${ncFinal} cartela${ncFinal>1?"s":""}`);
+  const ncFinal=r===1?1:r===2?2:(nc===2?2:1), f=r>2&&fmt(formato)?formato:"normal";
+  await tenta(()=>setDoc(doc(db,"config","bingo"),{rodada:r,fase:"montagem",voltaPara:null,formato:f,sorteados:[],ultimo:null,premio:premioIni(f),resolvido:-1,pendente:null,pausado:false,nc:ncFinal,cena:"auto",vencedores:B().vencedores},{merge:true}),`Montagem da rodada ${r}${r>2?" (extra)":""} aberta · ${ncFinal} cartela${ncFinal>1?"s":""}`);
 }
 async function comecarRodada(){
   if(!podeAgir()) return;
@@ -1346,7 +1534,7 @@ async function comecarRodada(){
       }
     });
     bt.set(doc(db,"travas","r"+b.rodada),{mapa,em:Date.now()});
-    bt.set(doc(db,"config","bingo"),{fase:"jogo",sorteados:[],ultimo:null,premio:0,resolvido:-1,pendente:null,pausado:false},{merge:true});
+    bt.set(doc(db,"config","bingo"),{fase:"jogo",voltaPara:null,sorteados:[],ultimo:null,premio:premioIni(b.formato),resolvido:-1,pendente:null,pausado:false},{merge:true});
     await bt.commit();
     st.marcoAuto=Date.now();
   },`Rodada ${b.rodada} começou!`);
@@ -1417,7 +1605,7 @@ async function girarBingo(){
     const ref=doc(db,"config","bingo"), rref=doc(collection(db,"roletas"));
     await runTransaction(db,async tx=>{
       const s=await tx.get(ref), d=limparBingo(s.exists()?s.data():{});
-      if(!d||!d.pendente) return;
+      if(!d||!d.pendente||d.fase!=="jogo") return;
       const cands=d.pendente.candidatos, venc=sorteia(cands), ped=d.pendente.pedidos.find(p=>p.uid===venc)||{uid:venc,k:0,linha:""};
       tx.set(rref,{tipo:"bingo",rodada:d.rodada,premio:d.premio,candidatos:cands,vencedor:venc,em:Date.now()});
       tx.update(ref,patchVencedor(d,ped,true,d.sorteados.length));
@@ -1428,7 +1616,8 @@ async function girarBingo(){
 /* ================= TELÃO (16:9, leitura à distância) ================= */
 function cena(){
   const b=B(); if(b.cena!=="auto") return b.cena;
-  if(b.rodada>0&&b.fase!=="parado") return b.fase==="fim"&&b.rodada>=2?"fim":"bingo";
+  if(bingoAtivo()) return "bingo";
+  if(b.rodada>0&&b.fase==="fim") return b.rodada>=2&&amigoCompleto()?"fim":"bingo";
   if(!trav()) return "espera";
   if(!tudoRevelado()||podioResolver().pend) return "revelacao";
   return "podio";
@@ -1449,7 +1638,7 @@ function scaleTv(){
 function tvHead(right=""){ return `<div class="tvh">${logo(76)}<div class="grow"><div class="t-eb">Réveillon 2027</div><div class="t-h">${esc(C().nome)}</div></div>${right}</div>` }
 function tvScene(){
   if(st.verId&&tudoRevelado()&&rota()==="telao") return tvHead(`<button class="btn" onclick="st.verId=null;render(true)">Voltar ao pódio</button>`)+`<div style="flex:1;overflow:hidden;margin-top:20px;font-size:24px">${palpitesDeHTML(st.verId)}</div>`;
-  return ({espera:tvEspera,revelacao:tvRevel,podio:tvPodio,bingo:tvBingo,fim:tvFim}[cena()]||tvEspera)();
+  return ({espera:tvEspera,revelacao:tvRevel,podio:tvPodio,destaques:tvDestaques,bingo:tvBingo,fim:tvFim}[cena()]||tvEspera)();
 }
 function tvGrade(ok){ const n=N(), s=n>12?84:96, cols=n>12?5:4; return `<div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:20px">${st.parts.map(p=>`<div class="center" style="opacity:${ok(p.id)?1:.38}">${av(p,s)}<div style="font-size:22px;font-weight:700;margin-top:8px">${esc(p.nome)}${ok(p.id)?" ✓":""}</div></div>`).join("")}</div>` }
 function tvEspera(){ return tvHead(`<span class="chip warn">${nCompletos()} de ${N()} já palpitaram</span>`)+`<div style="flex:1;display:grid;grid-template-columns:1.05fr 1fr;gap:60px;align-items:center"><div><div class="t-s">${trav()?"Palpites encerrados":"Os palpites fecham em"}</div><div class="t-x num cdtv" style="color:var(--gold);font-size:${cdTv().length>8?96:140}px;margin-top:10px;white-space:nowrap">${cdTv()}</div><div class="t-s" style="margin-top:28px">Abra o app no celular, toque no seu nome<br>e dê seus palpites.</div></div>${tvGrade(completo)}</div>` }
@@ -1460,14 +1649,99 @@ function tvRevel(){
 function tvPodio(){ const pend=podioResolver().pend; if(pend) return tvRevel(); return tvHead('<span class="chip warn">Resultado final</span>')+`<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end"><div class="t-h center">Pódio da virada 🏆</div>${podiumHTML(true)}</div>` }
 function tvBingo(){
   const b=B(), ult=b.sorteados[b.sorteados.length-1];
-  if(b.rodada===0) return tvHead('<span class="chip warn">Bingo</span>')+`<div style="flex:1;display:flex;align-items:center;justify-content:center"><div class="t-x">O bingo vai começar!</div></div>`;
+  if(b.fase==="parado") return tvHead('<span class="chip warn">Bingo</span>')+`<div style="flex:1;display:flex;align-items:center;justify-content:center"><div class="t-x">O bingo vai começar!</div></div>`;
   if(b.fase==="montagem") return tvHead(`<span class="chip warn">Bingo · Rodada ${b.rodada}${b.rodada>2?" (extra)":""}</span>`)+`<div style="flex:1;display:grid;grid-template-columns:1fr 1.1fr;gap:60px;align-items:center"><div><div class="t-x" style="font-size:96px">Montem suas cartelas!</div><div class="t-s" style="margin-top:24px">${nCartelas(b.rodada)} cartela${nCartelas(b.rodada)>1?"s":""} por pessoa · 24 números de 1 a 90</div><div class="t-h" style="margin-top:30px;color:var(--gold)">${st.parts.filter(p=>prontas(p.id,b.rodada)).length} de ${N()} prontos</div></div>${tvGrade(id=>prontas(id,b.rodada))}</div>`;
-  if(b.fase==="fim") return tvFim();
+  if(b.fase==="fim"){ const v=b.vencedores.filter(v=>v.rodada===b.rodada); return tvHead(`<span class="chip warn">Bingo · Rodada ${b.rodada}</span>`)+`<div style="flex:1;display:grid;grid-template-columns:1fr 1.1fr;gap:60px;align-items:center"><div><div class="t-x" style="font-size:100px">Fim da<br><span style="color:var(--gold)">Rodada ${b.rodada}!</span></div><div class="t-s" style="margin-top:26px">Parabéns aos ganhadores 🎉</div></div><div>${v.length?v.map(x=>`<div class="rk" style="font-size:40px;padding:18px 0">${av(x.uid,84)}<span class="grow">${esc(nomeDe(x.uid))}<div class="t-s">${prem(x.premio,x.formato).n} · ${prem(x.premio,x.formato).p}</div></span></div>`).join(""):'<div class="t-s">Sem ganhadores nesta rodada</div>'}</div></div>` }
   const cnt=b.sorteados.length, ped=st.pedidos.some(p=>p.rodada===b.rodada&&p.premio===b.premio&&p.janela===cnt&&p.valido&&!p.conferido&&b.resolvido<cnt), vr=b.vencedores.filter(v=>v.rodada===b.rodada);
   const pedNome=ped?nomeDe(st.pedidos.find(p=>p.rodada===b.rodada&&p.premio===b.premio&&p.janela===cnt&&p.valido&&!p.conferido).uid):"";
-  return tvHead(`<span class="chip warn" style="font-size:26px">Rodada ${b.rodada} · Valendo ${PREMIOS[b.premio].n}</span>`)+`<div style="flex:1;display:grid;grid-template-columns:620px 1fr;gap:64px;margin-top:24px;min-height:0"><div class="center" style="display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="t-s">Número da vez</div><div class="ball tball num" style="margin-top:16px">${ult??"–"}</div></div><div style="display:flex;flex-direction:column;justify-content:center;gap:26px"><div><div class="t-eb">Valendo agora</div><div class="t-x" style="font-size:84px;margin-top:8px">${PREMIOS[b.premio].n}</div><div class="t-s" style="margin-top:10px">${PREMIOS[b.premio].p} · ${REGRAS[b.premio]}</div></div>${b.pendente?`<div class="chip warn" style="font-size:30px;padding:14px 26px;align-self:flex-start">🎡 Empate! A roleta decide</div>`:ped?`<div class="chip live" style="font-size:30px;padding:14px 26px;align-self:flex-start">🙋 ${esc(pedNome)} pediu BINGO! Conferindo…</div>`:b.modoSorteio==="auto"&&b.pausado?`<div class="t-h">⏸️ Sorteio pausado</div>`:b.modoSorteio==="auto"&&ult?`<div class="t-h">Próximo número em <span class="jan num" style="color:var(--gold)">${segJanela()}</span>s</div>`:""}${vr.length?`<div><div class="t-eb" style="margin-bottom:6px">Ganhadores da rodada</div>${vr.map(v=>`<div class="rk">${av(v.uid,52)}<span class="grow">${esc(nomeDe(v.uid))}</span><span class="t-s" style="font-size:24px">${PREMIOS[v.premio].n}</span></div>`).join("")}</div>`:""}</div></div>`;
+  return tvHead(`<span class="chip warn" style="font-size:26px">Rodada ${b.rodada} · Valendo ${prem(b.premio,b.formato).n}</span>`)+`<div style="flex:1;display:grid;grid-template-columns:980px 1fr;gap:36px;margin-top:20px;min-height:0"><div class="globo" role="img" aria-label="Número da vez: ${ult??"nenhum"}"></div><div style="display:flex;flex-direction:column;justify-content:center;gap:26px"><div><div class="t-eb">Valendo agora</div><div class="t-x" style="font-size:64px;margin-top:8px">${prem(b.premio,b.formato).n}</div>${fmt(b.formato)?`<div class="minig">${Array.from({length:25},(_,i)=>`<i class="${FORMATOS[b.formato].idx.includes(i)?"on":""}"></i>`).join("")}</div>`:""}<div class="t-s" style="margin-top:10px;font-size:25px">${prem(b.premio,b.formato).p} · ${regra(b.premio,b.formato)}</div></div>${b.pendente?`<div class="chip warn" style="font-size:24px;padding:14px 22px;align-self:flex-start">🎡 Empate! A roleta decide</div>`:ped?`<div class="chip live" style="font-size:26px;padding:14px 24px;align-self:flex-start;white-space:normal;border-radius:24px">🙋 ${esc(pedNome)} pediu BINGO! Conferindo…</div>`:b.modoSorteio==="auto"&&b.pausado?`<div class="t-h" style="font-size:32px">⏸️ Sorteio pausado</div>`:b.modoSorteio==="auto"&&ult?`<div class="t-h" style="font-size:32px">Próximo número em <span class="jan num" style="color:var(--gold)">${segJanela()}</span>s</div>`:""}${vr.length?`<div><div class="t-eb" style="margin-bottom:6px">Ganhadores da rodada</div>${vr.map(v=>`<div class="rk">${av(v.uid,52)}<span class="grow">${esc(nomeDe(v.uid))}</span><span class="t-s" style="font-size:24px">${prem(v.premio,v.formato).n}</span></div>`).join("")}</div>`:""}</div></div>`;
 }
-function tvFim(){ const top=tudoRevelado()&&!podioResolver().pend?podioResolver().ordem.slice(0,3):[], v=B().vencedores; return tvHead()+`<div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center"><div><div class="t-x">Obrigado!<br><span style="color:var(--gold)">Feliz 2027</span> 🥂</div>${top.length?`<div class="t-s" style="margin-top:30px">Amigo secreto: ${top.map((x,i)=>`${["🥇","🥈","🥉"][i]} ${esc(nomeDe(x.id))}`).join(" &nbsp; ")}</div>`:""}</div><div><div class="t-eb" style="margin-bottom:12px">Ganhadores do bingo</div>${v.length?v.slice(-8).map(x=>`<div class="rk">${av(x.uid,52)}<span class="grow">${esc(nomeDe(x.uid))}</span><span class="t-s" style="font-size:24px">Rodada ${x.rodada} · ${PREMIOS[x.premio].n}</span></div>`).join(""):'<div class="t-s">—</div>'}</div></div>` }
+function tvFim(){ const top=tudoRevelado()&&!podioResolver().pend?podioResolver().ordem.slice(0,3):[], v=B().vencedores; return tvHead()+`<div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center"><div><div class="t-x">Obrigado!<br><span style="color:var(--gold)">Feliz 2027</span> 🥂</div>${top.length?`<div class="t-s" style="margin-top:30px">Amigo secreto: ${top.map((x,i)=>`${["🥇","🥈","🥉"][i]} ${esc(nomeDe(x.id))}`).join(" &nbsp; ")}</div>`:""}</div><div><div class="t-eb" style="margin-bottom:12px">Ganhadores do bingo</div>${v.length?v.slice(-8).map(x=>`<div class="rk">${av(x.uid,52)}<span class="grow">${esc(nomeDe(x.uid))}</span><span class="t-s" style="font-size:24px">Rodada ${x.rodada} · ${prem(x.premio,x.formato).n}</span></div>`).join(""):'<div class="t-s">—</div>'}</div></div>` }
+
+/* ================= GLOBO DE BOLINHAS DO TELÃO (v2.4) ================= */
+const Globo=(()=>{
+  const W=980,H=660,GX=290,GY=322,R=268,BR=17,SX=765,SY=345,SR=196;
+  const COR=["#F2C65A","#5DCAA5","#ED93B1","#85B7EB","#F0997B","#AFA9EC","#97C459","#FF8A8A","#7FD1E0"];
+  const corN=n=>COR[Math.min(8,Math.floor((n-1)/10))];
+  const cv=document.createElement("canvas"), g=cv.getContext("2d");
+  cv.className="globocv"; cv.setAttribute("aria-hidden","true");
+  const sprites={}; let bolas=[], rodada=null, atual=null, velha=null, voo=null, pouso=0, mexe=false, rodando=false, ant=0, esc0=0;
+  const pend=new Set();
+  const facil=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  function disco(c,x,y,r,n){
+    const gr=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r); gr.addColorStop(0,"#fff"); gr.addColorStop(.18,corN(n)); gr.addColorStop(1,corN(n));
+    c.fillStyle=gr; c.beginPath(); c.arc(x,y,r,0,7); c.fill();
+    c.fillStyle="rgba(0,0,0,.14)"; c.beginPath(); c.arc(x,y,r,.25,2.9); c.arc(x,y-r*.16,r*.99,2.75,.4,true); c.fill();
+    c.fillStyle="#FFFDF6"; c.beginPath(); c.arc(x,y,r*.68,0,7); c.fill();
+    c.fillStyle="#14182E"; c.font=`900 ${r*.86}px system-ui,sans-serif`; c.textAlign="center"; c.textBaseline="middle"; c.fillText(n,x,y+r*.05);
+  }
+  function sprite(n){ if(!sprites[n]){ const s=document.createElement("canvas"); s.width=s.height=80; disco(s.getContext("2d"),40,40,38,n); sprites[n]=s } return sprites[n] }
+  function nova(n){ const a=Math.random()*6.28,d=Math.sqrt(Math.random())*(R-BR-6); return {n,x:GX+Math.cos(a)*d,y:GY+Math.sin(a)*d,vx:(Math.random()-.5)*200,vy:0,a:Math.random()*6.28} }
+  /* deixa no globo só o que ainda não saiu; número com animação na fila continua lá dentro */
+  function sync(b){
+    if(rodada!==b.rodada){ rodada=b.rodada; bolas=[]; voo=null; velha=null; atual=null }
+    const vis=b.sorteados.filter(n=>!pend.has(n)), fora=new Set(vis);
+    bolas=bolas.filter(o=>!fora.has(o.n)&&!(voo&&voo.n===o.n));
+    const tem=new Set(bolas.map(o=>o.n));
+    for(let n=1;n<=90;n++) if(!fora.has(n)&&!tem.has(n)&&!(voo&&voo.n===n)) bolas.push(nova(n));
+    if(!voo) atual=vis.length?vis[vis.length-1]:null;
+    mexe=b.fase==="jogo"&&!b.pendente&&!b.pausado;
+  }
+  function sortear(n){
+    pend.delete(n);
+    const o=bolas.find(o=>o.n===n)||nova(n); bolas=bolas.filter(x=>x.n!==n);
+    velha=atual; atual=null; voo={n,x:o.x,y:o.y,a:o.a,t:0};
+  }
+  function passo(dt){
+    for(const o of bolas){
+      o.vy+=900*dt;
+      if(mexe){ const dx=Math.abs(o.x-GX); if(dx<95&&o.y>GY-40) o.vy-=(1-dx/95)*6200*dt; o.vx+=(Math.random()-.5)*1500*dt; if(o.y<GY-120) o.vx+=(o.x<GX?-1:1)*500*dt }
+      const v=Math.hypot(o.vx,o.vy), m=mexe?820:520; if(v>m){ o.vx*=m/v; o.vy*=m/v }
+      if(!mexe){ o.vx*=.995; o.vy*=.995 }
+      o.x+=o.vx*dt; o.y+=o.vy*dt; o.a+=o.vx*dt/BR*.5;
+    }
+    for(let i=0;i<bolas.length;i++){ const p=bolas[i];
+      for(let j=i+1;j<bolas.length;j++){ const q=bolas[j], dx=q.x-p.x; if(dx>2*BR||dx<-2*BR) continue; const dy=q.y-p.y, d2=dx*dx+dy*dy; if(d2>=4*BR*BR||d2===0) continue;
+        const d=Math.sqrt(d2), nx=dx/d, ny=dy/d, s=(2*BR-d)/2; p.x-=nx*s; p.y-=ny*s; q.x+=nx*s; q.y+=ny*s;
+        const rv=(q.vx-p.vx)*nx+(q.vy-p.vy)*ny; if(rv<0){ const k=-(mexe?1.7:1.15)*rv/2; p.vx-=nx*k; p.vy-=ny*k; q.vx+=nx*k; q.vy+=ny*k } } }
+    for(const o of bolas){ const dx=o.x-GX, dy=o.y-GY, d=Math.hypot(dx,dy), L=R-BR-5; if(d>L){ const nx=dx/d, ny=dy/d; o.x=GX+nx*L; o.y=GY+ny*L; const v=o.vx*nx+o.vy*ny; if(v>0){ const k=mexe?1.7:1.2; o.vx-=k*v*nx; o.vy-=k*v*ny } } }
+  }
+  function desenha(){
+    const s=cv.width/W; g.setTransform(s,0,0,s,0,0); g.clearRect(0,0,W,H);
+    /* pé e bocal */
+    g.fillStyle="#D9A93A"; g.beginPath(); g.moveTo(GX-95,H-78); g.lineTo(GX+95,H-78); g.lineTo(GX+135,H-6); g.lineTo(GX-135,H-6); g.fill();
+    g.fillStyle="#F2C65A"; g.fillRect(GX-40,GY-R-38,80,46);
+    let gr=g.createRadialGradient(GX-90,GY-110,20,GX,GY,R); gr.addColorStop(0,"#33408A"); gr.addColorStop(1,"#121A3C"); g.fillStyle=gr; g.beginPath(); g.arc(GX,GY,R,0,7); g.fill();
+    for(const o of bolas){ const c=Math.cos(o.a), z=Math.sin(o.a); g.setTransform(s*c,s*z,-s*z,s*c,s*o.x,s*o.y); g.drawImage(sprite(o.n),-BR-1,-BR-1,BR*2+2,BR*2+2) }
+    g.setTransform(s,0,0,s,0,0);
+    g.lineWidth=9; g.strokeStyle="#F2C65A"; g.beginPath(); g.arc(GX,GY,R,0,7); g.stroke();
+    g.lineWidth=12; g.lineCap="round"; g.strokeStyle="rgba(255,255,255,.2)"; g.beginPath(); g.arc(GX,GY,R-24,3.5,4.4); g.stroke();
+    /* número da vez */
+    g.textAlign="center"; g.textBaseline="alphabetic"; g.fillStyle="#A9AECB"; g.font="700 32px system-ui,sans-serif"; g.fillText("Número da vez",SX,112);
+    g.setLineDash([10,14]); g.lineWidth=4; g.strokeStyle="rgba(255,255,255,.16)"; g.beginPath(); g.arc(SX,SY,SR,0,7); g.stroke(); g.setLineDash([]);
+    if(velha!=null&&voo){ const k=Math.min(1,voo.t/.5); g.globalAlpha=1-k; disco(g,SX,SY+k*90,SR*(1-k*.25),velha); g.globalAlpha=1 }
+    if(atual==null&&!voo&&velha==null){ g.fillStyle="rgba(255,255,255,.25)"; g.font="900 150px system-ui,sans-serif"; g.textBaseline="middle"; g.fillText("?",SX,SY+6) }
+    if(atual!=null){ const t=(performance.now()-pouso)/1000, e=t<.6?1+.1*Math.exp(-6*t)*Math.cos(18*t):1;
+      if(t<.7){ g.globalAlpha=1-t/.7; g.lineWidth=10; g.strokeStyle=corN(atual); g.beginPath(); g.arc(SX,SY,SR+t*70,0,7); g.stroke(); g.globalAlpha=1 }
+      disco(g,SX,SY,SR*e,atual) }
+    if(voo){ let x,y,r=BR; const t=voo.t;
+      if(t<.45){ const k=facil(t/.45); x=voo.x+(GX-voo.x)*k; y=voo.y+(GY-R+4-voo.y)*k; r=BR+k*9 }
+      else { const k=facil(Math.min(1,(t-.45)/.7)), u=1-k; x=u*u*GX+2*u*k*(GX+240)+k*k*SX; y=u*u*(GY-R+4)+2*u*k*(-20)+k*k*SY; r=26+(SR-26)*k*k }
+      disco(g,x,y,r,voo.n) }
+  }
+  function quadro(ts){
+    if(!cv.isConnected){ rodando=false; return }
+    requestAnimationFrame(quadro);
+    if(document.hidden){ ant=ts; return }
+    let dt=Math.min(.05,(ts-ant)/1000||0); ant=ts;
+    if(!reduzMov){ const n=Math.max(1,Math.round(dt/.009)); for(let i=0;i<n;i++) passo(dt/n) }
+    if(voo){ voo.t+=dt; if(voo.t>=1.15){ atual=voo.n; voo=null; velha=null; pouso=performance.now() } }
+    const w=cv.getBoundingClientRect().width*(devicePixelRatio||1), e=Math.max(.4,Math.min(1.6,w/W)); if(Math.abs(e-esc0)>.03){ esc0=e; cv.width=Math.round(W*e); cv.height=Math.round(H*e) }
+    desenha();
+  }
+  function montar(){ const h=document.querySelector(".globo"); if(!h) return; h.appendChild(cv); if(!rodando){ rodando=true; ant=performance.now(); requestAnimationFrame(quadro) } }
+  return {sync,sortear,montar,pend,info:()=>({n:bolas.length,atual,voo:voo&&voo.n,fora:bolas.filter(o=>Math.hypot(o.x-GX,o.y-GY)>R).length})};
+})();
 
 /* ================= RENDER ================= */
 let ultimoHTML="";
@@ -1479,19 +1753,22 @@ function render(forcar){
   let h;
   if(st.erro) h=`<div class="boot"><div style="font-size:48px">📡</div><h1 class="h2 mt12">Sem conexão com o banco</h1><p class="sub mt8">${esc(st.erro)}</p><button class="btn pri block mt16" onclick="location.reload()">Tentar de novo</button></div>`;
   else if(!Object.values(st.ok).every(Boolean)) return;
+  else if(ENSAIO&&!st.cfg) h=`<div class="boot"><div style="font-size:48px">🧪</div><h1 class="h2 mt12">Este ensaio terminou</h1><p class="sub mt8">Nada do ensaio ficou valendo.</p><button class="btn pri block mt16" onclick="irEnsaio(false,'#/')">Ir para o app de verdade</button></div>`;
   else if(r==="telao") h=tvHTML();
   else if(r==="admin") h=st.admin?admHTML():adminLoginHTML();
   else h=partHTML();
-  if(h===ultimoHTML&&!forcar) return;
+  if(h===ultimoHTML&&!forcar){ if(document.querySelector(".globo")) Globo.sync(B()); return }
   ultimoHTML=h;
   const y=scrollY; $("#stage").innerHTML=h; if(!forcar) scrollTo(0,y);
   scaleTv();
+  if(document.querySelector(".globo")){ Globo.sync(B()); Globo.montar() }
 }
 addEventListener("resize",()=>{ fxResize(); scaleTv() });
+if(ENSAIO){ document.body.classList.add("ens"); const e=document.createElement("div"); e.id="ens"; e.innerHTML=`<span>🧪 <b>ENSAIO</b> · nada aqui vale</span><button onclick="irEnsaio(false,rota()==='admin'?'#/admin':'#/')">Sair</button>`; document.body.appendChild(e) }
 document.addEventListener("fullscreenchange",()=>setTimeout(scaleTv,80));
 
-Object.assign(window,{limparPalpites,escolherTirei,definirTirei,verTirei,st,render,closeSheet,sheetOk,goTab,entrar,tecla,sair,trocarFoto,abrirFoto,salvarFoto,perfil,alternar,continuar,escolher,qNav,concluirPalpites,verPalpites,regras,confirmarBingo,pedirBingo,marcarNum,editarCel,definirNum,completar,gerarNova,limparCartela,instalarApp,
-  criarAdmin,entrarAdmin,sairAdmin,salvarCfg,setModo,encerrar,reabrir,adiarPrazo,lembrarPendentes,setCena,renomear,adicionar,regPin,tirarFoto,copiar,pessoaAcoes,remover,lancar,desfazer,girarPodio,preencher,prepararCartelas,zerar,fazerZerar,abrirMontagem,comecarRodada,setModoSorteio,setIntervalo,avancar,girarBingo,assumirSorteio,iniciarTelao,tvFull,fecharSheetSilencioso});
+Object.assign(window,{pgrid,limparPalpites,escolherTirei,definirTirei,verTirei,st,render,closeSheet,sheetOk,goTab,entrar,tecla,sair,trocarFoto,abrirFoto,salvarFoto,perfil,alternar,continuar,escolher,qNav,concluirPalpites,verPalpites,regras,confirmarBingo,pedirBingo,marcarNum,editarCel,definirNum,completar,gerarNova,limparCartela,instalarApp,
+  criarAdmin,entrarAdmin,sairAdmin,salvarCfg,setModo,encerrar,reabrir,adiarPrazo,lembrarPendentes,setCena,renomear,adicionar,regPin,tirarFoto,copiar,pessoaAcoes,remover,lancar,desfazer,girarPodio,preencher,prepararCartelas,zerar,fazerZerar,abrirMontagem,comecarRodada,setModoSorteio,setIntervalo,avancar,girarBingo,irEnsaio,rota,linkApp,copiarTexto,iniciarEnsaio,terminarEnsaio,ensaioLancar,ensaioRevelarTudo,setDicas,tirarDica,editarDica,salvarDica,encerrarBingo,guardarBingo,retomarBingo,refazerRodada,voltarPalpites,recomecarRevelacao,assumirSorteio,iniciarTelao,tvFull,fecharSheetSilencioso});
 
 /* ================= TEMPO REAL ================= */
 function falha(e){ console.error(e); st.erro=(e&&e.code==="permission-denied")?"O banco recusou o acesso. Confira as regras do Firestore.":"Confira sua internet e tente de novo."; render(true) }
@@ -1533,8 +1810,10 @@ onSnapshot(collection(db,"roletas"),s=>{
   const lista=s.docs.map(d=>limparRoleta(d.id,d.data())).filter(Boolean);
   if(st.vistasRoletas===null) st.vistasRoletas=new Set(lista.map(r=>r.id));
   else lista.filter(r=>!st.vistasRoletas.has(r.id)).sort((a,b)=>(a.em||0)-(b.em||0)).forEach(r=>{ st.vistasRoletas.add(r.id); ovRoleta(r); if(r.tipo==="podio") st.fresh.podio=Date.now()+DUR_ROLETA+1500 });
+  st.vistasRoletas=new Set(lista.map(r=>r.id)); /* roleta apagada e girada de novo volta a animar */
   st.roletas=lista; st.ok.roletas=true; render(false);
 },falha);
+if(!ENSAIO) onSnapshot(fsDoc(db,"ens_config","main"),s=>{ st.temEnsaio=s.exists(); render(false) },()=>{});
 let pararTirei=null;
 function ouvirTirei(){
   if(rota()!=="app") return;
@@ -1574,9 +1853,9 @@ setInterval(()=>{
 },500);
 setInterval(()=>{ if(st.banner&&Date.now()>st.bannerAte){ st.banner=null; render(false) } },1000);
 
+
 /* ================= FOGOS (P3: só em comemoração) ================= */
 const fx=$("#fx"), cx=fx.getContext("2d"); let fp=[], fxOn=false;
-const reduzMov=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function fxResize(){ const d=devicePixelRatio||1; fx.width=innerWidth*d; fx.height=innerHeight*d; cx.setTransform(d,0,0,d,0,0) } fxResize();
 const FC=["#F2C65A","#F0997B","#7FA8FF","#ED93B1","#38D488","#ffffff"];
 function boom(n=5){ if(reduzMov||document.hidden) return; for(let i=0;i<n;i++) setTimeout(()=>{ if(document.hidden) return; const x=innerWidth*(.15+Math.random()*.7), y=innerHeight*(.15+Math.random()*.3), c=FC[i%FC.length]; for(let k=0;k<50;k++){ const a=Math.random()*6.28, v=1+Math.random()*3.4; fp.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:60+Math.random()*30,c}) } if(!fxOn){ fxOn=true; requestAnimationFrame(fxLoop) } },i*230) }
